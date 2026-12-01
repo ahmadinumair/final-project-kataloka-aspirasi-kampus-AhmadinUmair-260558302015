@@ -195,7 +195,7 @@ class FeedbackList extends Component
         if ($this->sort === 'popular') {
             $query->orderByDesc('upvotes_count');
         } elseif ($this->sort === 'urgent') {
-            $query->orderByRaw("FIELD(urgency, 'urgent', 'high', 'normal', 'low')");
+            $query->orderByRaw("CASE urgency WHEN 'urgent' THEN 1 WHEN 'high' THEN 2 WHEN 'normal' THEN 3 WHEN 'low' THEN 4 ELSE 5 END");
         } else {
             $query->latest();
         }
