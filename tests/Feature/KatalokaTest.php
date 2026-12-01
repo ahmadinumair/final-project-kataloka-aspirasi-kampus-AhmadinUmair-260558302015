@@ -385,4 +385,25 @@ class KatalokaTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Privat');
     }
+
+    public function test_ai_detects_bullying_harassment_and_violations_as_urgent(): void
+    {
+        $aiService = new \App\Services\AiFeedbackService();
+
+        $resBully = $aiService->analyzeFeedback(
+            'Kasus Pembullyan Mahasiswa Baru',
+            'Terjadi aksi pembullyan dan perundungan verbal oleh oknum senior terhadap mahasiswa baru di area kantin.',
+            'Keamanan Kampus',
+            'Keluhan'
+        );
+        $this->assertEquals('urgent', $resBully['urgency']);
+
+        $resViolation = $aiService->analyzeFeedback(
+            'Laporan Pelanggaran Tata Tertib Kampus',
+            'Ada pelanggaran berat oleh oknum yang melakukan penyalahgunaan wewenang dan pungutan liar di fakultas.',
+            'Layanan Administrasi',
+            'Keluhan'
+        );
+        $this->assertEquals('urgent', $resViolation['urgency']);
+    }
 }

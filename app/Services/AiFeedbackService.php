@@ -61,6 +61,7 @@ PANDUAN PENULISAN RANGKUMAN (SUMMARY):
 PANDUAN URGENSI (URGENCY) - WAJIB SANGAT KETAT & AKURAT:
 - "urgent":
   * ANCAMAN KEAMANAN & KRIMINALITAS: Intimidasi ormas, premanisme, pemalakan/pungli paksa, teror, kekerasan fisik, tawuran/pengeroyokan, senjata tajam, pencurian/begal, pelecehan seksual, situasi kampus terancam tidak aman.
+  * PELANGGARAN, PEMBULLYAN & PERUNDUNGAN: Segala bentuk bullying/pembullyan/perundungan (fisik, verbal, maupun cyberbullying), penindasan, diskriminasi, penyalahgunaan wewenang, atau pelanggaran berat tata tertib/etika kampus.
   * KONDISI DARURAT FISIK & KESELAMATAN: Kebakaran, korsleting listrik parah/berasap, atap/plafon/dinding ambruk, pipa air utama jebol, gas bocor, orang terluka parah/pingsan, orang terjebak lift anjlok.
 - "high":
   * GANGGUAN VITAL AKADEMIK: Server ujian/SIAKAD down, portal KRS error saat deadline, wifi/internet vital mati total, listrik padam/AC mati di ruang kuliah atau ujian saat siang hari, proyektor mati saat perkuliahan/sidang.
@@ -107,6 +108,11 @@ PROMPT;
                         $urgency = in_array($parsed['urgency'] ?? '', ['low', 'normal', 'high', 'urgent'])
                             ? $parsed['urgency']
                             : 'normal';
+
+                        // Pastikan isu pelanggaran, pembullyan, perundungan, dan darurat keamanan selalu urgent
+                        if ($this->detectUrgency(strtolower($title . ' ' . $description)) === 'urgent') {
+                            $urgency = 'urgent';
+                        }
 
                         return [
                             'summary' => trim($parsed['summary']),
@@ -186,10 +192,14 @@ PROMPT;
                     || str_contains($fullText, 'maling') 
                     || str_contains($fullText, 'intimidasi')
                     || str_contains($fullText, 'pelecehan')
-                    || str_contains($fullText, 'tawuran');
+                    || str_contains($fullText, 'tawuran')
+                    || str_contains($fullText, 'bully')
+                    || str_contains($fullText, 'rundung')
+                    || str_contains($fullText, 'pelanggaran')
+                    || str_contains($fullText, 'melanggar');
 
                 if ($isSecurityEmergency) {
-                    $summaryParts[] = "Situasi dinilai mengancam keselamatan dan ketertiban kampus sehingga memerlukan penanganan darurat dan pengamanan ketat.";
+                    $summaryParts[] = "Situasi dinilai mengancam keselamatan, etika, dan ketertiban kampus sehingga memerlukan penanganan darurat dan tindak lanjut tegas.";
                 } else {
                     $summaryParts[] = "Kondisi dinilai membahayakan dan membutuhkan penanganan darurat segera.";
                 }
@@ -260,6 +270,12 @@ PROMPT;
             'begal', 'jambret', 'rampok', 'maling', 'curi', 'curanmor', 'bobol',
             'pelecehan', 'cabul', 'perkosa', 'asusila', 'penguntit', 'stalker',
             'keamanan kampus', 'tidak aman', 'penyusup', 'orang tak dikenal',
+
+            // Pembullyan, Perundungan, Diskriminasi, & Pelanggaran Berat
+            'bully', 'pembullyan', 'pembulian', 'rundung', 'perundungan', 'merundung', 'dirundung',
+            'cyberbullying', 'penindasan', 'persekusi', 'body shaming', 'dikucilkan',
+            'pelanggaran', 'melanggar', 'penyalahgunaan wewenang', 'diskriminasi',
+            'suap', 'gratifikasi', 'narkoba', 'miras',
 
             // Bahaya Fisik, Medis, Bencana, & Sengatan/Kecelakaan
             'darurat', 'bahaya', 'gawat', 'nyawa', 'korban',
