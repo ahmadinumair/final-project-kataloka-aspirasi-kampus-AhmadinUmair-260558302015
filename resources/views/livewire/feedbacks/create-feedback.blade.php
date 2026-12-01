@@ -156,6 +156,18 @@
                 </label>
             </div>
 
+            <!-- Opsi Privasi: Sembunyikan dari Papan Publik -->
+            <div class="p-4 bg-[#F7F8F5] border border-slate-200 rounded-2xl">
+                <label class="flex items-start gap-3 cursor-pointer">
+                    <input wire:model="is_public" type="checkbox" checked
+                        class="mt-0.5 rounded border-slate-300 text-black focus:ring-black">
+                    <div>
+                        <span class="text-xs sm:text-sm font-bold text-black">Tampilkan di Papan Aspirasi Publik</span>
+                        <p class="text-xs text-slate-500 mt-0.5">Jika dinonaktifkan, aspirasi Anda hanya dikirim ke admin kampus dan tidak akan muncul di halaman publik. Cocok untuk aduan sensitif atau bersifat pribadi.</p>
+                    </div>
+                </label>
+            </div>
+
             <!-- Action Buttons -->
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
                 <a href="{{ route('feedbacks.index') }}" wire:navigate

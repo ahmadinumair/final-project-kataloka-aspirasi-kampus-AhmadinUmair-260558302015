@@ -19,6 +19,11 @@
                     <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
                         {{ $feedback->feedbackType->name }}
                     </span>
+                    @if(!$feedback->is_public)
+                        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-white">
+                            🔒 Privat
+                        </span>
+                    @endif
                     @if(in_array($feedback->urgency, ['high', 'urgent']))
                         <span class="px-3 py-1 rounded-full text-xs font-bold {{ $feedback->urgency === 'urgent' ? 'bg-black text-[#B5F938]' : 'bg-amber-100 text-amber-900' }}">
                             ⚡ Urgensi AI: {{ ucfirst($feedback->urgency) }}

@@ -156,6 +156,17 @@ class FeedbackList extends Component
             }
         }
 
+        // Visibilitas Publik: Tampilkan hanya aspirasi publik di tab "Semua",
+        // kecuali milik user sendiri (selalu tampil di tab "Aspirasi Saya")
+        if ($this->tab === 'all') {
+            $query->where(function ($q) use ($userId) {
+                $q->where('is_public', true);
+                if ($userId) {
+                    $q->orWhere('user_id', $userId);
+                }
+            });
+        }
+
         // Live Search
         if (!empty($this->search)) {
             $query->where(function ($q) {

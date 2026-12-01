@@ -221,6 +221,11 @@
                                     📷 Foto
                                 </span>
                             @endif
+                            @if(!$fb->is_public)
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-white" title="Aspirasi Privat — Hanya Anda & Admin">
+                                    🔒 Privat
+                                </span>
+                            @endif
                         </div>
 
                         <!-- Status Badge -->

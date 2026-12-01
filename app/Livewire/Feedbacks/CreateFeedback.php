@@ -53,6 +53,8 @@ class CreateFeedback extends Component
 
     public bool $is_anonymous = false;
 
+    public bool $is_public = true;
+
     public string $urgency = 'normal';
 
     public ?string $ai_summary = null;
@@ -131,6 +133,7 @@ class CreateFeedback extends Component
             'image_path' => $imagePath,
             'status' => 'pending',
             'is_anonymous' => $this->is_anonymous,
+            'is_public' => $this->is_public,
             'urgency' => $this->urgency,
             'ai_summary' => $this->ai_summary,
         ]);

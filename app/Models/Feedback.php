@@ -20,12 +20,14 @@ class Feedback extends Model
         'image_path',
         'status',
         'is_anonymous',
+        'is_public',
         'urgency',
         'ai_summary',
     ];
 
     protected $casts = [
         'is_anonymous' => 'boolean',
+        'is_public' => 'boolean',
     ];
 
     public function user(): BelongsTo

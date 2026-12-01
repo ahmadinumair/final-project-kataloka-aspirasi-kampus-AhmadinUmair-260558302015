@@ -156,6 +156,9 @@
                             <td class="py-4 px-4 max-w-xs sm:max-w-md">
                                 <a href="{{ route('feedbacks.detail', $fb->id) }}" wire:navigate class="font-syne font-bold text-black text-sm hover:underline block">
                                     {{ $fb->title }}
+                                    @if(!$fb->is_public)
+                                        <span class="inline-flex items-center gap-0.5 ml-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-800 text-white align-middle">🔒 Privat</span>
+                                    @endif
                                 </a>
                                 <p class="text-[11px] text-slate-400 mt-0.5">
                                     Oleh: <span class="text-black font-semibold">{{ $fb->is_anonymous ? '👤 Anonim' : $fb->user->name }}</span>

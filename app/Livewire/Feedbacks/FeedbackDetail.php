@@ -27,6 +27,14 @@ class FeedbackDetail extends Component
 
     public function mount(Feedback $feedback)
     {
+        // Aspirasi non-publik hanya bisa dilihat oleh pemiliknya atau admin
+        if (!$feedback->is_public) {
+            $user = Auth::user();
+            if (!$user || ($user->id !== $feedback->user_id && $user->role !== 'admin')) {
+                abort(403, 'Aspirasi ini bersifat pribadi dan tidak dapat diakses.');
+            }
+        }
+
         $this->feedback = $feedback->load(['user', 'category', 'feedbackType', 'responses.admin', 'upvotes']);
         $this->newStatus = $feedback->status;
     }

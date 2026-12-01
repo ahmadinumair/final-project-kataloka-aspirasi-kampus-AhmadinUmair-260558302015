@@ -336,4 +336,53 @@ class KatalokaTest extends TestCase
 
         $this->assertDatabaseMissing('surveys', ['id' => $survey->id]);
     }
+
+    public function test_private_feedback_is_hidden_from_public_and_other_students(): void
+    {
+        $author = User::factory()->create(['role' => 'student']);
+        $otherStudent = User::factory()->create(['role' => 'student']);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $type = FeedbackType::firstOrCreate(['name' => 'Keluhan']);
+        $category = Category::firstOrCreate(['name' => 'Akademik']);
+
+        // Buat aspirasi privat via CreateFeedback
+        \Livewire\Livewire::actingAs($author)
+            ->test(\App\Livewire\Feedbacks\CreateFeedback::class)
+            ->set('title', 'Keluhan Pribadi Mahasiswa Terkait Dosen')
+            ->set('type_id', $type->id)
+            ->set('category_id', $category->id)
+            ->set('description', 'Ini adalah laporan sensitif yang tidak ingin ditampilkan di papan publik.')
+            ->set('is_public', false)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $privateFeedback = Feedback::where('title', 'Keluhan Pribadi Mahasiswa Terkait Dosen')->first();
+        $this->assertNotNull($privateFeedback);
+        $this->assertFalse($privateFeedback->is_public);
+
+        // Tamu dan mahasiswa lain tidak bisa melihat di papan publik
+        \Illuminate\Support\Facades\Auth::logout();
+        \Livewire\Livewire::test(\App\Livewire\Feedbacks\FeedbackList::class)
+            ->assertDontSee('Keluhan Pribadi Mahasiswa Terkait Dosen');
+
+        \Livewire\Livewire::actingAs($otherStudent)
+            ->test(\App\Livewire\Feedbacks\FeedbackList::class)
+            ->assertDontSee('Keluhan Pribadi Mahasiswa Terkait Dosen');
+
+        // Mahasiswa lain mendapat 403 saat mencoba mengakses detail
+        $this->actingAs($otherStudent)
+            ->get(route('feedbacks.detail', $privateFeedback->id))
+            ->assertStatus(403);
+
+        // Pembuat dan admin tetap dapat mengakses detail
+        $this->actingAs($author)
+            ->get(route('feedbacks.detail', $privateFeedback->id))
+            ->assertStatus(200)
+            ->assertSee('Privat');
+
+        $this->actingAs($admin)
+            ->get(route('feedbacks.detail', $privateFeedback->id))
+            ->assertStatus(200)
+            ->assertSee('Privat');
+    }
 }
