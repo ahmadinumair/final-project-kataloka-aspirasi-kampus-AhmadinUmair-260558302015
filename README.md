@@ -20,6 +20,7 @@ Desain antarmuka Kataloka mengusung estetika visual modern yang terinspirasi dar
   - **Analisis AI Cerdas:** AI secara otomatis mengekstrak inti permasalahan menjadi rangkuman singkat serta mendeteksi level urgensi (*Normal*, *High*, atau *Urgent*).
   - **Lampiran Foto Bukti Kerusakan (Opsional):** Dilengkapi fitur unggah foto bukti dengan pratinjau langsung sebelum dikirim.
   - **Mode Anonim:** Pilihan untuk menyembunyikan identitas pelapor demi keamanan dan kenyamanan privasi mahasiswa.
+  - **Opsi Privasi Aspirasi (Mode Privat):** Mahasiswa dapat memilih untuk tidak menampilkan aspirasinya di papan publik—aduan privat hanya dapat dilihat oleh pelapor dan administrator kampus (cocok untuk laporan sensitif atau pribadi).
 - **Papan Aspirasi Publik & Komunitas:**
   - Telusuri aspirasi mahasiswa lain secara transparan.
   - Filter interaktif berdasarkan kategori, status penyelesaian, pencarian live kata kunci, dan pengurutan (Terbaru, Terpopuler, Paling Mendesak).
