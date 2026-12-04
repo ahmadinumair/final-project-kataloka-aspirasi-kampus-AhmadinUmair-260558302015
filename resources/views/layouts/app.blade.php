@@ -114,8 +114,7 @@
                                 Masuk
                             </a>
                             <a href="{{ route('register') }}" wire:navigate class="px-1.5 sm:px-5 py-2 text-[10px] sm:text-xs font-space font-bold text-black bg-[#B5F938] hover:bg-[#a5f123] rounded-full shadow-sm hover:shadow transition-all whitespace-nowrap">
-                                <span class="sm:hidden">Daftar</span>
-                                <span class="hidden sm:inline">Daftar Sekarang</span>
+                                Daftar
                             </a>
                         </div>
                     @endauth
@@ -145,7 +144,8 @@
     </header>
 
     <!-- Global Floating Toast / Alert Notifications (Auto-dismiss 4 Detik dengan Alpine.js) -->
-    <div class="fixed top-32 inset-x-3 sm:top-24 sm:left-auto sm:right-8 z-50 flex flex-col gap-2.5 sm:max-w-sm w-auto sm:w-full pointer-events-none">
+    @if (session()->has('success') || session()->has('ai_notice') || session()->has('error'))
+        <div class="relative z-30 mx-auto flex w-full max-w-7xl flex-col items-stretch gap-2.5 px-4 pt-3 sm:items-end sm:px-6 sm:pt-4 lg:px-8">
         @if (session()->has('success'))
             <div x-data="{ show: true }"
                  x-init="setTimeout(() => show = false, 4000)"
@@ -156,7 +156,7 @@
                  x-transition:leave="transition ease-in duration-300"
                  x-transition:leave-start="opacity-100 scale-100"
                  x-transition:leave-end="opacity-0 translate-y-2 scale-95"
-                 class="pointer-events-auto flex items-center justify-between p-4 text-xs font-space font-bold text-black rounded-2xl bg-[#B5F938] border border-black/10 shadow-xl shadow-black/10"
+                 class="pointer-events-auto flex w-full items-center justify-between p-4 text-xs font-space font-bold text-black rounded-2xl bg-[#B5F938] border border-black/10 shadow-xl shadow-black/10 sm:max-w-sm"
                  role="alert">
                 <div class="flex min-w-0 flex-1 items-center gap-2.5">
                     <span class="w-6 h-6 rounded-full bg-black text-[#B5F938] flex items-center justify-center font-bold text-xs shrink-0">✓</span>
@@ -178,7 +178,7 @@
                  x-transition:leave="transition ease-in duration-300"
                  x-transition:leave-start="opacity-100 scale-100"
                  x-transition:leave-end="opacity-0 translate-y-2 scale-95"
-                 class="pointer-events-auto flex items-center justify-between p-4 text-xs font-space font-bold text-white rounded-2xl bg-black border border-white/10 shadow-xl shadow-black/15"
+                 class="pointer-events-auto flex w-full items-center justify-between p-4 text-xs font-space font-bold text-white rounded-2xl bg-black border border-white/10 shadow-xl shadow-black/15 sm:max-w-sm"
                  role="alert">
                 <div class="flex min-w-0 flex-1 items-center gap-2.5">
                     <span class="w-6 h-6 rounded-full bg-[#B5F938] text-black flex items-center justify-center font-bold text-xs shrink-0">⚡</span>
@@ -200,7 +200,7 @@
                  x-transition:leave="transition ease-in duration-300"
                  x-transition:leave-start="opacity-100 scale-100"
                  x-transition:leave-end="opacity-0 translate-y-2 scale-95"
-                 class="pointer-events-auto flex items-center justify-between p-4 text-xs font-space font-bold text-white rounded-2xl bg-rose-600 border border-rose-700 shadow-xl shadow-rose-950/20"
+                 class="pointer-events-auto flex w-full items-center justify-between p-4 text-xs font-space font-bold text-white rounded-2xl bg-rose-600 border border-rose-700 shadow-xl shadow-rose-950/20 sm:max-w-sm"
                  role="alert">
                 <div class="flex min-w-0 flex-1 items-center gap-2.5">
                     <span class="w-6 h-6 rounded-full bg-white text-rose-600 flex items-center justify-center font-bold text-xs shrink-0">✕</span>
@@ -211,7 +211,8 @@
                 </button>
             </div>
         @endif
-    </div>
+        </div>
+    @endif
 
     <!-- Main Content Body -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
