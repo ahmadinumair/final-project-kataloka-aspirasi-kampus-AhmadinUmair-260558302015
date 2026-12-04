@@ -58,7 +58,7 @@ Desain antarmuka Kataloka mengusung estetika visual modern yang terinspirasi dar
 | **Framework Backend** | [Laravel 13](https://laravel.com) (PHP 8.3+) |
 | **Fullstack Reactive UI** | [Livewire v4](https://livewire.laravel.com) (SPA Mode dengan `wire:navigate`) |
 | **Styling & Design System**| [Tailwind CSS v4](https://tailwindcss.com) + Moonli Theme (`#B5F938`, Black, Clean Canvas) |
-| **Database** | MySQL |
+| **Database** | SQLite (bawaan) atau MySQL |
 | **Visualisasi Data** | [Chart.js](https://www.chartjs.org) |
 | **AI Integration** | `AiFeedbackService` (Analisis teks otomatis, ekstraksi poin inti, dan deteksi urgensi) |
 | **Bundler Aset** | [Vite](https://vitejs.dev) |
@@ -71,7 +71,7 @@ Desain antarmuka Kataloka mengusung estetika visual modern yang terinspirasi dar
 - PHP >= 8.3
 - Composer
 - Node.js & NPM
-- MySQL / MariaDB
+- Ekstensi PHP PDO SQLite untuk konfigurasi bawaan, atau MySQL / MariaDB jika memilih database tersebut
 
 ### 2. Langkah Instalasi
 
@@ -93,7 +93,7 @@ Desain antarmuka Kataloka mengusung estetika visual modern yang terinspirasi dar
    cp .env.example .env
    php artisan key:generate
    ```
-   Pastikan pengaturan database di `.env` sudah benar:
+   `.env.example` menggunakan SQLite secara bawaan. Pastikan file `database/database.sqlite` tersedia. Jika ingin menggunakan MySQL/MariaDB, ubah pengaturan database di `.env`:
    ```env
    DB_CONNECTION=mysql
    DB_HOST=127.0.0.1
@@ -101,6 +101,10 @@ Desain antarmuka Kataloka mengusung estetika visual modern yang terinspirasi dar
    DB_DATABASE=kataloka
    DB_USERNAME=root
    DB_PASSWORD=
+   ```
+   Analisis aspirasi tetap berjalan dengan NLP lokal tanpa konfigurasi tambahan. Untuk mengaktifkan analisis melalui Google Gemini, isi API key pada `.env`:
+   ```env
+   GEMINI_API_KEY=isi_api_key_anda
    ```
 
 4. **Migrasi Database & Seeding Data Awal:**
@@ -134,14 +138,14 @@ Setelah menjalankan `php artisan db:seed`, akun berikut dapat langsung digunakan
 
 | Peran (Role) | Email | Password | Keterangan |
 | :--- | :--- | :--- | :--- |
-| **Administrator** | `admin@kataloka.test` | `AdminKataloka123!` | Akses penuh ke Dashboard Analitik, Manajemen Tiket, Respon Resmi, dan Survei. |
+| **Administrator (lokal saja)** | `admin@kataloka.test` | `AdminKataloka123!` | Akun demo untuk pengembangan lokal. Ganti kredensial sebelum aplikasi digunakan di lingkungan nyata. |
 | **Mahasiswa** | Dapat mendaftar langsung melalui menu **Daftar** di halaman awal menggunakan email aktif Anda. |
 
 ---
 
 ## 🧪 Pengujian (Testing)
 
-Aplikasi telah dilengkapi unit & feature test lengkap yang mencakup otentikasi, pengiriman aspirasi, proteksi peran, kalkulasi AI, dan pengisian survei:
+Pengujian yang tersedia mencakup halaman dan autentikasi, proteksi peran, pengelolaan aspirasi, analisis urgensi, serta survei:
 
 ```bash
 php artisan test
