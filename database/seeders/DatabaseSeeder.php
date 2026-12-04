@@ -3,7 +3,14 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\Feedback;
 use App\Models\FeedbackType;
+use App\Models\FeedbackUpvote;
+use App\Models\Response;
+use App\Models\Survey;
+use App\Models\SurveyAnswer;
+use App\Models\SurveyQuestion;
+use App\Models\SurveyResponse;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -20,6 +27,10 @@ class DatabaseSeeder extends Seeder
     {
         // Panggil AdminSeeder
         $this->call(AdminSeeder::class);
+
+        if (! app()->environment(['local', 'testing'])) {
+            return;
+        }
 
         // Buat Akun Mahasiswa Demo jika belum ada
         $student = User::updateOrCreate(
@@ -84,8 +95,8 @@ class DatabaseSeeder extends Seeder
         $typeApresiasi = FeedbackType::where('name', 'Apresiasi')->first();
 
         // Sample Feedbacks
-        if (\App\Models\Feedback::count() === 0) {
-            $fb1 = \App\Models\Feedback::create([
+        if (Feedback::count() === 0) {
+            $fb1 = Feedback::create([
                 'user_id' => $student->id,
                 'type_id' => $typeKeluhan->id,
                 'category_id' => $catFasilitas->id,
@@ -98,14 +109,14 @@ class DatabaseSeeder extends Seeder
             ]);
 
             if ($admin) {
-                \App\Models\Response::create([
+                Response::create([
                     'feedback_id' => $fb1->id,
                     'admin_id' => $admin->id,
                     'message' => 'Terima kasih atas laporannya. Tim sarana dan prasarana kampus sedang melakukan perbaikan kompresor AC hari ini.',
                 ]);
             }
 
-            $fb2 = \App\Models\Feedback::create([
+            $fb2 = Feedback::create([
                 'user_id' => $student2->id,
                 'type_id' => $typeKeluhan->id,
                 'category_id' => $catFasilitas->id,
@@ -117,7 +128,7 @@ class DatabaseSeeder extends Seeder
                 'ai_summary' => 'Inti Aduan: [Plafon Selasar Depan Perpustakaan Jebol dan Bahaya] — Plafon rapuh dan jebol membahayakan pejalan kaki di selasar perpustakaan. Tingkat Penanganan: Sangat Mendesak / Bahaya.',
             ]);
 
-            $fb3 = \App\Models\Feedback::create([
+            $fb3 = Feedback::create([
                 'user_id' => $student->id,
                 'type_id' => $typeSaran->id,
                 'category_id' => $catAkademik->id,
@@ -130,14 +141,14 @@ class DatabaseSeeder extends Seeder
             ]);
 
             if ($admin) {
-                \App\Models\Response::create([
+                Response::create([
                     'feedback_id' => $fb3->id,
                     'admin_id' => $admin->id,
                     'message' => 'Usulan telah direalisasikan. Sebanyak 12 stopkontak baru telah dipasang di meja baca perpustakaan lantai 2.',
                 ]);
             }
 
-            $fb4 = \App\Models\Feedback::create([
+            $fb4 = Feedback::create([
                 'user_id' => $student2->id,
                 'type_id' => $typeApresiasi->id,
                 'category_id' => $catKebersihan->id,
@@ -150,13 +161,13 @@ class DatabaseSeeder extends Seeder
             ]);
 
             // Upvotes
-            \App\Models\FeedbackUpvote::create(['feedback_id' => $fb1->id, 'user_id' => $student2->id]);
-            \App\Models\FeedbackUpvote::create(['feedback_id' => $fb2->id, 'user_id' => $student->id]);
+            FeedbackUpvote::create(['feedback_id' => $fb1->id, 'user_id' => $student2->id]);
+            FeedbackUpvote::create(['feedback_id' => $fb2->id, 'user_id' => $student->id]);
         }
 
         // Sample Survey Mahasiswa
-        if ($admin && \App\Models\Survey::count() === 0) {
-            $survey = \App\Models\Survey::create([
+        if ($admin && Survey::count() === 0) {
+            $survey = Survey::create([
                 'title' => 'Survei Kepuasan Pembelajaran & Evaluasi Kualitas Pengajar (3 Bulan)',
                 'description' => 'Evaluasi berkala terhadap mutu pengajaran dosen, kenyamanan ruang kelas, dan pengalaman belajar mahasiswa selama 3 bulan terakhir.',
                 'target_audience' => 'Seluruh Mahasiswa Aktif',
@@ -164,28 +175,28 @@ class DatabaseSeeder extends Seeder
                 'created_by' => $admin->id,
             ]);
 
-            $q1 = \App\Models\SurveyQuestion::create([
+            $q1 = SurveyQuestion::create([
                 'survey_id' => $survey->id,
                 'question' => 'Seberapa jelas dan mudah dipahami materi yang disampaikan oleh pengajar / dosen di kelas?',
                 'type' => 'scale_1_5',
                 'order' => 1,
             ]);
 
-            $q2 = \App\Models\SurveyQuestion::create([
+            $q2 = SurveyQuestion::create([
                 'survey_id' => $survey->id,
                 'question' => 'Bagaimana tingkat kepuasan Anda terhadap ketepatan waktu dan kedisiplinan pengajar?',
                 'type' => 'satisfaction_4',
                 'order' => 2,
             ]);
 
-            $q3 = \App\Models\SurveyQuestion::create([
+            $q3 = SurveyQuestion::create([
                 'survey_id' => $survey->id,
                 'question' => 'Bagaimana penilaian Anda terhadap fasilitas kelas (AC, proyektor, meja kursi) selama 3 bulan ini?',
                 'type' => 'scale_1_5',
                 'order' => 3,
             ]);
 
-            $q4 = \App\Models\SurveyQuestion::create([
+            $q4 = SurveyQuestion::create([
                 'survey_id' => $survey->id,
                 'question' => 'Secara umum, bagaimana kepuasan Anda terhadap pengalaman belajar di kampus ini?',
                 'type' => 'satisfaction_5',
@@ -194,34 +205,34 @@ class DatabaseSeeder extends Seeder
 
             // Sample response from student 2 (siti)
             if ($student2) {
-                $resp = \App\Models\SurveyResponse::create([
+                $resp = SurveyResponse::create([
                     'survey_id' => $survey->id,
                     'user_id' => $student2->id,
                     'additional_feedback' => 'Pengajar sangat kompeten dan ramah, fasilitas kelas agar tetap dijaga rutin.',
                 ]);
 
-                \App\Models\SurveyAnswer::create([
+                SurveyAnswer::create([
                     'survey_response_id' => $resp->id,
                     'survey_question_id' => $q1->id,
                     'answer' => '5',
                     'score' => 5,
                 ]);
 
-                \App\Models\SurveyAnswer::create([
+                SurveyAnswer::create([
                     'survey_response_id' => $resp->id,
                     'survey_question_id' => $q2->id,
                     'answer' => 'Sangat Puas',
                     'score' => 4,
                 ]);
 
-                \App\Models\SurveyAnswer::create([
+                SurveyAnswer::create([
                     'survey_response_id' => $resp->id,
                     'survey_question_id' => $q3->id,
                     'answer' => '4',
                     'score' => 4,
                 ]);
 
-                \App\Models\SurveyAnswer::create([
+                SurveyAnswer::create([
                     'survey_response_id' => $resp->id,
                     'survey_question_id' => $q4->id,
                     'answer' => 'Sangat Puas',

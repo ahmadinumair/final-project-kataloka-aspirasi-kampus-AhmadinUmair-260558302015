@@ -1,15 +1,33 @@
 <?php
 
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 class Feedback extends Model
 {
     protected $table = 'feedbacks';
+
+    protected static function booted(): void
+    {
+        static::deleted(function (Feedback $feedback): void {
+            if (! $feedback->image_path) {
+                return;
+            }
+
+            foreach (['local', 'public'] as $disk) {
+                $storage = Storage::disk($disk);
+
+                if ($storage->exists($feedback->image_path) && ! $storage->delete($feedback->image_path)) {
+                    throw new RuntimeException("Unable to delete feedback image from the {$disk} disk.");
+                }
+            }
+        });
+    }
 
     protected $fillable = [
         'user_id',
@@ -57,7 +75,7 @@ class Feedback extends Model
 
     public function isUpvotedBy(?User $user): bool
     {
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 

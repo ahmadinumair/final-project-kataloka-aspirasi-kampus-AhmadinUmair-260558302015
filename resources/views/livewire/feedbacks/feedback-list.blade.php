@@ -108,7 +108,7 @@
                                 {{ $activeSurvey->target_audience }}
                             </span>
                         @endif
-                        <span class="text-[11px] text-slate-400">{{ $activeSurvey->responses->count() }} Mahasiswa Mengisi</span>
+                        <span class="text-[11px] text-slate-400">{{ $activeSurvey->responses_count }} Mahasiswa Mengisi</span>
                     </div>
 
                     <h3 class="font-syne text-xl sm:text-2xl font-bold text-white tracking-tight">
@@ -297,15 +297,17 @@
                             </span>
                         @endif
 
-                        <!-- Upvote Button -->
-                        <button type="button" wire:click="toggleUpvote({{ $fb->id }})"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all
-                            {{ $fb->isUpvotedBy(auth()->user()) ? 'bg-black text-[#B5F938] shadow-sm' : 'bg-slate-100 text-slate-800 hover:bg-[#B5F938] hover:text-black' }}">
-                            <svg class="w-3.5 h-3.5" fill="{{ $fb->isUpvotedBy(auth()->user()) ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"></path>
-                            </svg>
-                            <span>{{ $fb->upvotes_count }}</span>
-                        </button>
+                        @if($fb->is_public)
+                            <!-- Upvote Button -->
+                            <button type="button" wire:click="toggleUpvote({{ $fb->id }})"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all
+                                {{ $fb->isUpvotedBy(auth()->user()) ? 'bg-black text-[#B5F938] shadow-sm' : 'bg-slate-100 text-slate-800 hover:bg-[#B5F938] hover:text-black' }}">
+                                <svg class="w-3.5 h-3.5" fill="{{ $fb->isUpvotedBy(auth()->user()) ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"></path>
+                                </svg>
+                                <span>{{ $fb->upvotes_count }}</span>
+                            </button>
+                        @endif
 
                         @auth
                             @if(auth()->id() === $fb->user_id || auth()->user()->role === 'admin')

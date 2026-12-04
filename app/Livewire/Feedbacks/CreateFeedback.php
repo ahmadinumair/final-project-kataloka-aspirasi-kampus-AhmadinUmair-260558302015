@@ -7,7 +7,9 @@ use App\Models\Feedback;
 use App\Models\FeedbackType;
 use App\Services\AiFeedbackService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -55,15 +57,18 @@ class CreateFeedback extends Component
 
     public bool $is_public = true;
 
+    #[Locked]
     public string $urgency = 'normal';
 
+    #[Locked]
     public ?string $ai_summary = null;
 
-    public bool $isAnalyzing = false;
+    #[Locked]
+    public ?string $analyzedHash = null;
 
     public function mount()
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return $this->redirect(route('login'), navigate: true);
         }
 
@@ -86,42 +91,35 @@ class CreateFeedback extends Component
     {
         $this->validateOnly('title');
         $this->validateOnly('description');
+        $this->validateOnly('type_id');
+        $this->validateOnly('category_id');
 
-        $this->isAnalyzing = true;
+        if (! $this->analyzeCurrentFeedback($aiService)) {
+            return;
+        }
 
-        $categoryName = Category::find($this->category_id)?->name;
-        $typeName = FeedbackType::find($this->type_id)?->name;
-
-        $analysis = $aiService->analyzeFeedback($this->title, $this->description, $categoryName, $typeName);
-        $this->ai_summary = $analysis['summary'];
-        $this->urgency = $analysis['urgency'];
-
-        $this->isAnalyzing = false;
         session()->flash('ai_notice', 'Rangkuman dan estimasi urgensi berhasil dianalisis secara akurat oleh AI Kataloka!');
     }
 
     public function save(AiFeedbackService $aiService)
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             session()->flash('error', 'Silakan masuk atau daftar terlebih dahulu untuk mengirim aspirasi.');
+
             return $this->redirect(route('login'), navigate: true);
         }
 
         $this->validate();
 
-        // Jika user belum klik tombol analisis AI, jalankan otomatis saat submit
-        if (empty($this->ai_summary)) {
-            $categoryName = Category::find($this->category_id)?->name;
-            $typeName = FeedbackType::find($this->type_id)?->name;
-
-            $analysis = $aiService->analyzeFeedback($this->title, $this->description, $categoryName, $typeName);
-            $this->ai_summary = $analysis['summary'];
-            $this->urgency = $analysis['urgency'];
+        if (empty($this->ai_summary) || $this->analyzedHash !== $this->contentHash()) {
+            if (! $this->analyzeCurrentFeedback($aiService)) {
+                return;
+            }
         }
 
         $imagePath = null;
         if ($this->image) {
-            $imagePath = $this->image->store('feedbacks', 'public');
+            $imagePath = $this->image->store('feedbacks', 'local');
         }
 
         $feedback = Feedback::create([
@@ -149,5 +147,41 @@ class CreateFeedback extends Component
             'feedbackTypes' => FeedbackType::all(),
             'categories' => Category::all(),
         ]);
+    }
+
+    private function analyzeCurrentFeedback(AiFeedbackService $aiService): bool
+    {
+        $limiterKey = 'feedback-ai:'.Auth::id().':'.request()->ip();
+
+        if (RateLimiter::tooManyAttempts($limiterKey, 5)) {
+            $seconds = RateLimiter::availableIn($limiterKey);
+            $this->addError('description', "Terlalu banyak permintaan analisis AI. Coba lagi dalam {$seconds} detik.");
+
+            return false;
+        }
+
+        RateLimiter::hit($limiterKey, 60);
+
+        $categoryName = Category::find($this->category_id)?->name;
+        $typeName = FeedbackType::find($this->type_id)?->name;
+        $analysis = $aiService->analyzeFeedback($this->title, $this->description, $categoryName, $typeName);
+
+        $this->ai_summary = $analysis['summary'];
+        $this->urgency = in_array($analysis['urgency'], ['low', 'normal', 'high', 'urgent'], true)
+            ? $analysis['urgency']
+            : 'normal';
+        $this->analyzedHash = $this->contentHash();
+
+        return true;
+    }
+
+    private function contentHash(): string
+    {
+        return hash('sha256', serialize([
+            $this->type_id,
+            $this->category_id,
+            trim($this->title),
+            trim($this->description),
+        ]));
     }
 }

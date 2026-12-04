@@ -6,6 +6,8 @@ use App\Models\Survey;
 use App\Models\SurveyAnswer;
 use App\Models\SurveyResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -15,8 +17,11 @@ use Livewire\Component;
 class FillSurvey extends Component
 {
     public Survey $survey;
+
     public array $answers = []; // question_id => answer
+
     public string $additionalFeedback = '';
+
     public bool $hasSubmitted = false;
 
     public function mount(Survey $survey)
@@ -35,68 +40,68 @@ class FillSurvey extends Component
 
     public function submitSurvey()
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             session()->flash('error', 'Silakan masuk terlebih dahulu untuk mengisi kuesioner.');
+
             return $this->redirect(route('login'), navigate: true);
         }
 
-        if (!$this->survey->is_active) {
+        $survey = Survey::with('questions')->findOrFail($this->survey->getKey());
+        $this->survey = $survey;
+
+        if (! $survey->is_active) {
             session()->flash('error', 'Maaf, survei ini telah ditutup.');
+
             return;
         }
 
         $userId = Auth::id();
 
         // Cek jika sudah pernah mengisi
-        if ($this->survey->isCompletedBy(Auth::user())) {
+        if ($survey->isCompletedBy(Auth::user())) {
             session()->flash('info', 'Anda sudah pernah mengisi survei ini sebelumnya.');
             $this->hasSubmitted = true;
+
             return;
         }
 
-        // Validasi: semua pertanyaan wajib diisi
-        $rules = [];
+        $rules = [
+            'answers' => ['required', 'array', 'size:'.$survey->questions->count()],
+            'additionalFeedback' => ['nullable', 'string', 'max:2000'],
+        ];
         $messages = [];
-        foreach ($this->survey->questions as $question) {
-            $rules["answers.{$question->id}"] = 'required';
-            $messages["answers.{$question->id}.required"] = 'Pertanyaan "' . $question->question . '" wajib dijawab.';
+        foreach ($survey->questions as $question) {
+            $rules["answers.{$question->id}"] = [
+                'required',
+                'string',
+                Rule::in(array_map('strval', $question->getAvailableOptions())),
+            ];
+            $messages["answers.{$question->id}.required"] = 'Pertanyaan "'.$question->question.'" wajib dijawab.';
+            $messages["answers.{$question->id}.in"] = 'Pilih jawaban yang tersedia untuk pertanyaan "'.$question->question.'".';
         }
 
         $this->validate($rules, $messages);
 
-        // Simpan Respon Utama
-        $response = SurveyResponse::create([
-            'survey_id' => $this->survey->id,
-            'user_id' => $userId,
-            'additional_feedback' => trim($this->additionalFeedback),
-        ]);
-
-        // Simpan Jawaban per Pertanyaan
-        foreach ($this->answers as $questionId => $answerVal) {
-            $question = $this->survey->questions->firstWhere('id', $questionId);
-            $score = null;
-
-            // Menghitung skor numerik untuk analisis kepuasan
-            if (is_numeric($answerVal)) {
-                $score = (int) $answerVal;
-            } else {
-                $score = match ($answerVal) {
-                    'Sangat Puas' => 5,
-                    'Puas' => 4,
-                    'Cukup Puas' => 3,
-                    'Kurang Puas' => 2,
-                    'Sangat Tidak Puas' => 1,
-                    default => null,
-                };
-            }
-
-            SurveyAnswer::create([
-                'survey_response_id' => $response->id,
-                'survey_question_id' => $questionId,
-                'answer' => (string) $answerVal,
-                'score' => $score,
+        DB::transaction(function () use ($survey, $userId): void {
+            $response = SurveyResponse::create([
+                'survey_id' => $survey->id,
+                'user_id' => $userId,
+                'additional_feedback' => trim($this->additionalFeedback),
             ]);
-        }
+
+            foreach ($survey->questions as $question) {
+                $answer = (string) $this->answers[$question->id];
+                $options = array_map('strval', $question->getAvailableOptions());
+                $score = array_search($answer, $options, true);
+
+                SurveyAnswer::create([
+                    'survey_response_id' => $response->id,
+                    'survey_question_id' => $question->id,
+                    'answer' => $answer,
+                    'score' => $score === false ? null : $score + 1,
+                ]);
+            }
+        });
 
         $this->hasSubmitted = true;
         session()->flash('success', 'Terima kasih banyak! Tanggapan kuesioner Anda berhasil disimpan.');

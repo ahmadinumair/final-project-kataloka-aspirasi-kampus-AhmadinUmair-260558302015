@@ -5,6 +5,8 @@ namespace App\Livewire\Auth;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
 use Livewire\Attributes\Title;
@@ -27,6 +29,18 @@ class Register extends Component
 
     public function register()
     {
+        $limiterKey = 'register:'.hash('sha256', (string) request()->ip());
+
+        if (RateLimiter::tooManyAttempts($limiterKey, 10)) {
+            $seconds = RateLimiter::availableIn($limiterKey);
+            $this->resetErrorBag('email');
+            $this->addError('email', "Terlalu banyak percobaan pendaftaran. Coba lagi dalam {$seconds} detik.");
+
+            return;
+        }
+
+        RateLimiter::hit($limiterKey, 60);
+        $this->email = Str::lower(trim($this->email));
         $this->validate();
 
         $user = User::create([
@@ -37,6 +51,7 @@ class Register extends Component
         ]);
 
         Auth::login($user);
+        session()->regenerate();
 
         session()->flash('success', 'Akun berhasil dibuat! Selamat datang di Kataloka.');
 

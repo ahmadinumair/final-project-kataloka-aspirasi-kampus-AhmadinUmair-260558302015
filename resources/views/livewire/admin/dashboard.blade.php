@@ -65,7 +65,7 @@
                 <span class="text-[11px] font-bold px-3 py-1 bg-[#ECEEE8] text-black rounded-full">Bar Chart</span>
             </div>
             <div class="relative h-64 w-full">
-                <canvas id="categoryChart"></canvas>
+                <canvas id="categoryChart" role="img" aria-label="Grafik jumlah aspirasi berdasarkan kategori"></canvas>
             </div>
         </div>
 
@@ -79,7 +79,7 @@
                 <span class="text-[11px] font-bold px-3 py-1 bg-[#B5F938] text-black rounded-full">Doughnut</span>
             </div>
             <div class="relative h-64 w-full flex items-center justify-center">
-                <canvas id="statusChart"></canvas>
+                <canvas id="statusChart" role="img" aria-label="Grafik jumlah aspirasi berdasarkan status"></canvas>
             </div>
         </div>
     </div>
@@ -128,7 +128,7 @@
                     <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#B5F938] text-black uppercase">
                         📋 Manajemen Survei & Evaluasi
                     </span>
-                    <span class="text-xs text-slate-500 font-bold">({{ $surveys->count() }} Form Survei)</span>
+                    <span class="text-xs text-slate-500 font-bold">({{ $surveys->total() }} Form Survei)</span>
                 </div>
                 <h3 class="font-syne text-xl sm:text-2xl font-bold text-black">
                     Kuesioner Mutu Pengajar & Pengalaman Mahasiswa
@@ -317,13 +317,13 @@
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
                         <div class="p-3 bg-white rounded-2xl border border-slate-100 shadow-2xs">
                             <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Total Responden</p>
-                            <p class="font-syne text-lg sm:text-xl font-bold text-black mt-0.5 break-words">{{ $survey->responses->count() }} Mahasiswa</p>
+                            <p class="font-syne text-lg sm:text-xl font-bold text-black mt-0.5 break-words">{{ $survey->responses_count }} Mahasiswa</p>
                         </div>
 
                         <div class="p-3 bg-white rounded-2xl border border-slate-100 shadow-2xs">
                             <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Rata-Rata Kepuasan</p>
                             <p class="font-syne text-lg sm:text-xl font-bold text-black mt-0.5 break-words">
-                                {{ $survey->average_score > 0 ? $survey->average_score . ' / 5.0 ⭐' : 'Belum Ada Skor' }}
+                                {{ $survey->answers_avg_score > 0 ? round($survey->answers_avg_score, 2) . ' / 5.0 ⭐' : 'Belum Ada Skor' }}
                             </p>
                         </div>
 
@@ -350,8 +350,8 @@
                             <div class="mt-3 space-y-2.5 pt-2">
                                 @foreach($survey->questions as $qIdx => $question)
                                     @php
-                                        $avgQ = round((float) $question->answers()->whereNotNull('score')->avg('score'), 2);
-                                        $ansCount = $question->answers()->count();
+                                        $avgQ = round((float) $question->answers_avg_score, 2);
+                                        $ansCount = $question->answers_count;
                                     @endphp
                                     <div class="p-3 bg-white rounded-xl border border-slate-100 flex flex-wrap items-center justify-between text-xs gap-2">
                                         <div class="flex min-w-0 items-center gap-2">
@@ -385,6 +385,7 @@
                 </div>
             @endforelse
         </div>
+        {{ $surveys->links() }}
     </div>
 
     <!-- Scripts for Chart.js initialization (Support both direct load & wire:navigate) -->
@@ -405,10 +406,10 @@
                 new Chart(catCtx, {
                     type: 'bar',
                     data: {
-                        labels: {!! $categoryLabels !!},
+                        labels: {{ Illuminate\Support\Js::from($categoryLabels) }},
                         datasets: [{
                             label: 'Jumlah Aspirasi',
-                            data: {!! $categoryCounts !!},
+                            data: {{ Illuminate\Support\Js::from($categoryCounts) }},
                             backgroundColor: '#111215',
                             hoverBackgroundColor: '#B5F938',
                             borderRadius: 12,
@@ -441,9 +442,9 @@
                 new Chart(statusCtx, {
                     type: 'doughnut',
                     data: {
-                        labels: {!! $statusLabels !!},
+                        labels: {{ Illuminate\Support\Js::from($statusLabels) }},
                         datasets: [{
-                            data: {!! $statusCounts !!},
+                            data: {{ Illuminate\Support\Js::from($statusCounts) }},
                             backgroundColor: ['#f59e0b', '#111215', '#B5F938', '#f43f5e'],
                             borderWidth: 0,
                             hoverOffset: 6

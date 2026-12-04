@@ -77,7 +77,7 @@ Desain antarmuka Kataloka mengusung estetika visual modern yang terinspirasi dar
 
 1. **Clone repository ini:**
    ```bash
-   git clone https://github.com/ahmadinumair/final-project-kataloka-aspirasi-kampus-AhmadinUmair-260558302015.git Kataloka
+   git clone https://github.com/ahmadinumair/kataloka-finalproject.git Kataloka
    cd Kataloka
    ```
 
@@ -112,11 +112,15 @@ Desain antarmuka Kataloka mengusung estetika visual modern yang terinspirasi dar
    ```bash
    php artisan migrate --seed
    ```
+   Seeder hanya membuat akun dan konten demo pada lingkungan `local` atau `testing`. Untuk production, atur `APP_ENV=production`, `APP_DEBUG=false`, serta `ADMIN_NAME`, `ADMIN_EMAIL`, dan `ADMIN_PASSWORD` dengan kredensial unik sebelum menjalankan `php artisan db:seed --force`; data demo baru tidak akan dibuat. Jangan gunakan database pengembangan yang sudah berisi akun atau data demo sebagai database production.
 
-5. **Hubungkan Symlink Storage (Untuk Foto Bukti Aduan):**
+   Setelah deploy, uji halaman publik sebagai tamu—terutama `/feedbacks?tab=invalid`—dan pastikan hanya aspirasi publik yang tampil. Middleware aplikasi menambahkan header `nosniff`, perlindungan framing, kebijakan referrer/permissions, serta HSTS ketika Laravel mengenali request sebagai HTTPS. Jika TLS berakhir di proxy Hostdata, konfigurasi hanya proxy dan header forwarded yang didokumentasikan Hostdata; alternatifnya, atur HSTS di web server. Di Hostdata, nonaktifkan `expose_php` dan sembunyikan versi Apache jika pengaturan tersebut tersedia. Verifikasi header aktual dengan `curl -I https://domain-anda`.
+
+5. **Hubungkan Symlink Storage (opsional untuk file pada disk publik):**
    ```bash
    php artisan storage:link
    ```
+   Foto bukti aduan disimpan pada disk privat dan disajikan melalui route berizin; foto tersebut tidak memerlukan symlink publik.
 
 6. **Kompilasi Aset Frontend:**
    ```bash
@@ -135,7 +139,7 @@ Desain antarmuka Kataloka mengusung estetika visual modern yang terinspirasi dar
 
 ## 🔑 Akun Bawaan (Default Credentials)
 
-Setelah menjalankan `php artisan db:seed`, akun berikut dapat langsung digunakan untuk mencoba aplikasi:
+Setelah menjalankan `php artisan db:seed` di lingkungan lokal, akun berikut dapat digunakan untuk mencoba aplikasi:
 
 | Peran (Role) | Email | Password | Keterangan |
 | :--- | :--- | :--- | :--- |

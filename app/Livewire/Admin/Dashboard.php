@@ -4,37 +4,44 @@ namespace App\Livewire\Admin;
 
 use App\Models\Category;
 use App\Models\Feedback;
-use App\Models\FeedbackType;
 use App\Models\Survey;
 use App\Models\SurveyQuestion;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
 #[Title('Dashboard Analitik & Statistik - Kataloka')]
 class Dashboard extends Component
 {
+    use WithPagination;
+
     // State Form Buat Survei Baru
     public bool $showSurveyForm = false;
+
     public string $surveyTitle = '';
+
     public string $surveyDescription = '';
+
     public string $surveyTargetAudience = 'Seluruh Mahasiswa Aktif';
+
     public array $surveyQuestions = [];
 
     public function mount()
     {
-        if (!Auth::check() || Auth::user()->role !== 'admin') {
-            abort(403, 'Akses terbatas hanya untuk administrator.');
-        }
+        $this->authorizeAdmin();
 
         $this->initDefaultSurveyForm();
     }
 
     public function initDefaultSurveyForm()
     {
+        $this->authorizeAdmin();
+
         $this->surveyTitle = '';
         $this->surveyDescription = '';
         $this->surveyTargetAudience = 'Seluruh Mahasiswa Aktif';
@@ -52,17 +59,23 @@ class Dashboard extends Component
 
     public function openCreateSurveyForm()
     {
+        $this->authorizeAdmin();
+
         $this->initDefaultSurveyForm();
         $this->showSurveyForm = true;
     }
 
     public function closeCreateSurveyForm()
     {
+        $this->authorizeAdmin();
+
         $this->showSurveyForm = false;
     }
 
     public function addQuestion()
     {
+        $this->authorizeAdmin();
+
         $this->surveyQuestions[] = [
             'question' => '',
             'type' => 'scale_1_5',
@@ -71,6 +84,8 @@ class Dashboard extends Component
 
     public function removeQuestion(int $index)
     {
+        $this->authorizeAdmin();
+
         if (count($this->surveyQuestions) > 1) {
             unset($this->surveyQuestions[$index]);
             $this->surveyQuestions = array_values($this->surveyQuestions);
@@ -82,6 +97,8 @@ class Dashboard extends Component
      */
     public function saveSurvey()
     {
+        $this->authorizeAdmin();
+
         $this->validate([
             'surveyTitle' => 'required|min:5|max:200',
             'surveyDescription' => 'nullable|max:1000',
@@ -114,6 +131,7 @@ class Dashboard extends Component
 
         $this->showSurveyForm = false;
         $this->initDefaultSurveyForm();
+        $this->resetPage();
         session()->flash('success', 'Form survei kepuasan mahasiswa baru berhasil diterbitkan ke dashboard!');
     }
 
@@ -122,9 +140,12 @@ class Dashboard extends Component
      */
     public function deleteSurvey(int $surveyId)
     {
+        $this->authorizeAdmin();
+
         $survey = Survey::find($surveyId);
         if ($survey) {
             $survey->delete();
+            $this->resetPage();
             session()->flash('success', 'Form survei berhasil dihapus dari sistem.');
         }
     }
@@ -134,9 +155,11 @@ class Dashboard extends Component
      */
     public function toggleSurveyStatus(int $surveyId)
     {
+        $this->authorizeAdmin();
+
         $survey = Survey::find($surveyId);
         if ($survey) {
-            $survey->update(['is_active' => !$survey->is_active]);
+            $survey->update(['is_active' => ! $survey->is_active]);
             $statusLabel = $survey->is_active ? 'diaktifkan kembali' : 'ditutup';
             session()->flash('success', "Status survei berhasil diubah menjadi: {$statusLabel}.");
         }
@@ -144,12 +167,26 @@ class Dashboard extends Component
 
     public function render()
     {
+        $this->authorizeAdmin();
+
         // 1. Counter Metrics
-        $totalFeedbacks = Feedback::count();
-        $pendingFeedbacks = Feedback::where('status', 'pending')->count();
-        $inProgressFeedbacks = Feedback::where('status', 'in_progress')->count();
-        $resolvedFeedbacks = Feedback::where('status', 'resolved')->count();
-        $urgentFeedbacks = Feedback::whereIn('urgency', ['urgent', 'high'])->where('status', '!=', 'resolved')->count();
+        $feedbackMetrics = Feedback::query()
+            ->selectRaw(
+                'COUNT(*) AS total_feedbacks,
+                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS pending_feedbacks,
+                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS in_progress_feedbacks,
+                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS resolved_feedbacks,
+                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS rejected_feedbacks,
+                SUM(CASE WHEN urgency IN (?, ?) AND status NOT IN (?, ?) THEN 1 ELSE 0 END) AS urgent_feedbacks',
+                ['pending', 'in_progress', 'resolved', 'rejected', 'urgent', 'high', 'resolved', 'rejected']
+            )
+            ->first();
+
+        $totalFeedbacks = (int) ($feedbackMetrics->total_feedbacks ?? 0);
+        $pendingFeedbacks = (int) ($feedbackMetrics->pending_feedbacks ?? 0);
+        $inProgressFeedbacks = (int) ($feedbackMetrics->in_progress_feedbacks ?? 0);
+        $resolvedFeedbacks = (int) ($feedbackMetrics->resolved_feedbacks ?? 0);
+        $urgentFeedbacks = (int) ($feedbackMetrics->urgent_feedbacks ?? 0);
         $totalUsers = User::where('role', 'student')->count();
 
         // 2. Data Statistik Kategori untuk Chart.js
@@ -160,29 +197,28 @@ class Dashboard extends Component
         // 3. Data Statistik Status untuk Chart.js
         $statusLabels = ['Pending', 'Sedang Diproses', 'Selesai', 'Ditolak'];
         $statusCounts = [
-            Feedback::where('status', 'pending')->count(),
-            Feedback::where('status', 'in_progress')->count(),
-            Feedback::where('status', 'resolved')->count(),
-            Feedback::where('status', 'rejected')->count(),
+            $pendingFeedbacks,
+            $inProgressFeedbacks,
+            $resolvedFeedbacks,
+            (int) ($feedbackMetrics->rejected_feedbacks ?? 0),
         ];
 
-        // 4. Data Tipe Masukan
-        $types = FeedbackType::withCount('feedbacks')->get();
-        $typeLabels = $types->pluck('name')->toArray();
-        $typeCounts = $types->pluck('feedbacks_count')->toArray();
-
-        // 5. Aspirasi Mendesak Terbaru
+        // 4. Aspirasi Mendesak Terbaru
         $recentUrgent = Feedback::with(['category', 'user'])
             ->whereIn('urgency', ['urgent', 'high'])
-            ->where('status', '!=', 'resolved')
+            ->whereNotIn('status', ['resolved', 'rejected'])
             ->latest()
             ->take(5)
             ->get();
 
-        // 6. Data Survei Mahasiswa untuk Dashboard
-        $surveys = Survey::with(['questions.answers', 'responses'])
+        // 5. Data Survei Mahasiswa untuk Dashboard
+        $surveys = Survey::with([
+            'questions' => fn (HasMany $query) => $query->withCount('answers')->withAvg('answers', 'score'),
+        ])
+            ->withCount('responses')
+            ->withAvg('answers', 'score')
             ->latest()
-            ->get();
+            ->paginate(5);
 
         return view('livewire.admin.dashboard', [
             'totalFeedbacks' => $totalFeedbacks,
@@ -191,14 +227,17 @@ class Dashboard extends Component
             'resolvedFeedbacks' => $resolvedFeedbacks,
             'urgentFeedbacks' => $urgentFeedbacks,
             'totalUsers' => $totalUsers,
-            'categoryLabels' => json_encode($categoryLabels),
-            'categoryCounts' => json_encode($categoryCounts),
-            'statusLabels' => json_encode($statusLabels),
-            'statusCounts' => json_encode($statusCounts),
-            'typeLabels' => json_encode($typeLabels),
-            'typeCounts' => json_encode($typeCounts),
+            'categoryLabels' => $categoryLabels,
+            'categoryCounts' => $categoryCounts,
+            'statusLabels' => $statusLabels,
+            'statusCounts' => $statusCounts,
             'recentUrgent' => $recentUrgent,
             'surveys' => $surveys,
         ]);
+    }
+
+    private function authorizeAdmin(): void
+    {
+        abort_unless(Auth::user()?->role === 'admin', 403, 'Akses terbatas hanya untuk administrator.');
     }
 }

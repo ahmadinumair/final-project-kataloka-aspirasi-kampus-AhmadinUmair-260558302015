@@ -6,9 +6,9 @@ use App\Models\Feedback;
 use App\Models\FeedbackUpvote;
 use App\Models\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
@@ -23,14 +23,15 @@ class FeedbackDetail extends Component
     ])]
     public string $adminResponse = '';
 
+    #[Rule('required|in:pending,in_progress,resolved,rejected')]
     public string $newStatus = '';
 
     public function mount(Feedback $feedback)
     {
         // Aspirasi non-publik hanya bisa dilihat oleh pemiliknya atau admin
-        if (!$feedback->is_public) {
+        if (! $feedback->is_public) {
             $user = Auth::user();
-            if (!$user || ($user->id !== $feedback->user_id && $user->role !== 'admin')) {
+            if (! $user || ($user->id !== $feedback->user_id && $user->role !== 'admin')) {
                 abort(403, 'Aspirasi ini bersifat pribadi dan tidak dapat diakses.');
             }
         }
@@ -41,8 +42,11 @@ class FeedbackDetail extends Component
 
     public function toggleUpvote()
     {
-        if (!Auth::check()) {
+        abort_unless($this->feedback->is_public, 404);
+
+        if (! Auth::check()) {
             session()->flash('error', 'Silakan masuk terlebih dahulu untuk memberikan dukungan (upvote).');
+
             return $this->redirect(route('login'), navigate: true);
         }
 
@@ -54,7 +58,7 @@ class FeedbackDetail extends Component
         if ($upvote) {
             $upvote->delete();
         } else {
-            FeedbackUpvote::create([
+            FeedbackUpvote::firstOrCreate([
                 'feedback_id' => $this->feedback->id,
                 'user_id' => $userId,
             ]);
@@ -66,23 +70,25 @@ class FeedbackDetail extends Component
     /**
      * Admin Action: Kirim Tanggapan Resmi
      */
-    public function postAdminResponse()
+    public function postAdminResponse(): void
     {
-        if (!Auth::check() || Auth::user()->role !== 'admin') {
+        if (! Auth::check() || Auth::user()->role !== 'admin') {
             abort(403, 'Hanya admin yang dapat memberikan tanggapan resmi.');
         }
 
-        $this->validateOnly('adminResponse');
+        $this->validate();
 
-        Response::create([
-            'feedback_id' => $this->feedback->id,
-            'admin_id' => Auth::id(),
-            'message' => $this->adminResponse,
-        ]);
+        DB::transaction(function (): void {
+            Response::create([
+                'feedback_id' => $this->feedback->id,
+                'admin_id' => Auth::id(),
+                'message' => $this->adminResponse,
+            ]);
 
-        if (!empty($this->newStatus) && $this->newStatus !== $this->feedback->status) {
-            $this->feedback->update(['status' => $this->newStatus]);
-        }
+            if ($this->newStatus !== $this->feedback->status) {
+                $this->feedback->update(['status' => $this->newStatus]);
+            }
+        });
 
         $this->adminResponse = '';
         $this->feedback->refresh();
@@ -92,17 +98,19 @@ class FeedbackDetail extends Component
     /**
      * Admin Quick Status Update
      */
-    public function updateStatus(string $status)
+    public function updateStatus(string $status): void
     {
-        if (!Auth::check() || Auth::user()->role !== 'admin') {
+        if (! Auth::check() || Auth::user()->role !== 'admin') {
             abort(403);
         }
 
-        if (in_array($status, ['pending', 'in_progress', 'resolved', 'rejected'])) {
-            $this->feedback->update(['status' => $status]);
-            $this->newStatus = $status;
+        $this->newStatus = $status;
+        $this->validateOnly('newStatus');
+
+        if ($this->newStatus !== $this->feedback->status) {
+            $this->feedback->update(['status' => $this->newStatus]);
             $this->feedback->refresh();
-            session()->flash('success', 'Status aspirasi berhasil diperbarui menjadi: ' . ucfirst($status));
+            session()->flash('success', 'Status aspirasi berhasil diperbarui menjadi: '.ucfirst($this->newStatus));
         }
     }
 
@@ -111,7 +119,7 @@ class FeedbackDetail extends Component
      */
     public function deleteFeedback()
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             abort(403);
         }
 
@@ -119,7 +127,7 @@ class FeedbackDetail extends Component
         $isAuthor = $user->id === $this->feedback->user_id;
         $isAdmin = $user->role === 'admin';
 
-        if (!$isAuthor && !$isAdmin) {
+        if (! $isAuthor && ! $isAdmin) {
             abort(403, 'Anda tidak memiliki hak akses untuk menghapus aspirasi ini.');
         }
 
@@ -137,7 +145,7 @@ class FeedbackDetail extends Component
      */
     public function deleteResponse(int $responseId)
     {
-        if (!Auth::check() || Auth::user()->role !== 'admin') {
+        if (! Auth::check() || Auth::user()->role !== 'admin') {
             abort(403, 'Hanya admin yang dapat menghapus tanggapan.');
         }
 
@@ -154,7 +162,7 @@ class FeedbackDetail extends Component
     public function render()
     {
         return view('livewire.feedbacks.feedback-detail', [
-            'title' => $this->feedback->title . ' - Kataloka',
+            'title' => $this->feedback->title.' - Kataloka',
         ]);
     }
 }

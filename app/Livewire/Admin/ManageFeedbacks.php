@@ -35,35 +35,42 @@ class ManageFeedbacks extends Component
 
     // Fitur Massal (Bulk Action): Memilih beberapa aspirasi sekaligus
     public array $selectedFeedbacks = [];
+
     public bool $selectAll = false;
 
     public function mount()
     {
-        if (!Auth::check() || Auth::user()->role !== 'admin') {
-            abort(403, 'Akses khusus untuk administrator.');
-        }
+        $this->authorizeAdmin();
     }
 
     public function updatingSearch()
     {
+        $this->authorizeAdmin();
+
         $this->resetPage();
         $this->clearSelection();
     }
 
     public function updatingCategory()
     {
+        $this->authorizeAdmin();
+
         $this->resetPage();
         $this->clearSelection();
     }
 
     public function updatingStatus()
     {
+        $this->authorizeAdmin();
+
         $this->resetPage();
         $this->clearSelection();
     }
 
     public function updatingUrgency()
     {
+        $this->authorizeAdmin();
+
         $this->resetPage();
         $this->clearSelection();
     }
@@ -73,8 +80,16 @@ class ManageFeedbacks extends Component
      */
     public function updatedSelectAll($value)
     {
+        $this->authorizeAdmin();
+
         if ($value) {
-            $ids = $this->getFilteredQuery()->paginate(10)->pluck('id')->map(fn($id) => (string)$id)->toArray();
+            $ids = $this->getFilteredQuery()
+                ->toBase()
+                ->select('feedbacks.id')
+                ->paginate(10)
+                ->pluck('id')
+                ->map(fn ($id) => (string) $id)
+                ->toArray();
             $this->selectedFeedbacks = $ids;
         } else {
             $this->selectedFeedbacks = [];
@@ -83,6 +98,8 @@ class ManageFeedbacks extends Component
 
     public function clearSelection()
     {
+        $this->authorizeAdmin();
+
         $this->selectedFeedbacks = [];
         $this->selectAll = false;
     }
@@ -92,27 +109,33 @@ class ManageFeedbacks extends Component
      */
     public function bulkUpdateStatus(string $newStatus)
     {
+        $this->authorizeAdmin();
+
+        validator(
+            ['status' => $newStatus],
+            ['status' => ['required', 'in:pending,in_progress,resolved,rejected']]
+        )->validate();
+
         if (empty($this->selectedFeedbacks)) {
             session()->flash('error', 'Pilih minimal satu aspirasi terlebih dahulu.');
+
             return;
         }
 
-        if (in_array($newStatus, ['pending', 'in_progress', 'resolved', 'rejected'])) {
-            $count = count($this->selectedFeedbacks);
-            Feedback::whereIn('id', $this->selectedFeedbacks)->update(['status' => $newStatus]);
+        $count = count($this->selectedFeedbacks);
+        Feedback::whereIn('id', $this->selectedFeedbacks)->update(['status' => $newStatus]);
 
-            $statusLabels = [
-                'in_progress' => 'Sedang Diproses',
-                'resolved' => 'Tuntas / Selesai',
-                'pending' => 'Pending',
-                'rejected' => 'Ditolak',
-            ];
+        $statusLabels = [
+            'in_progress' => 'Sedang Diproses',
+            'resolved' => 'Tuntas / Selesai',
+            'pending' => 'Pending',
+            'rejected' => 'Ditolak',
+        ];
 
-            $label = $statusLabels[$newStatus] ?? ucfirst($newStatus);
-            session()->flash('success', "Berhasil! {$count} aspirasi terpilih telah ditandai sebagai: {$label}.");
+        $label = $statusLabels[$newStatus];
+        session()->flash('success', "Berhasil! {$count} aspirasi terpilih telah ditandai sebagai: {$label}.");
 
-            $this->clearSelection();
-        }
+        $this->clearSelection();
     }
 
     /**
@@ -120,13 +143,16 @@ class ManageFeedbacks extends Component
      */
     public function updateStatus(int $feedbackId, string $newStatus)
     {
-        if (in_array($newStatus, ['pending', 'in_progress', 'resolved', 'rejected'])) {
-            $feedback = Feedback::find($feedbackId);
-            if ($feedback) {
-                $feedback->update(['status' => $newStatus]);
-                session()->flash('success', 'Status aspirasi #' . $feedbackId . ' berhasil diubah menjadi: ' . ucfirst($newStatus));
-            }
-        }
+        $this->authorizeAdmin();
+
+        validator(
+            ['status' => $newStatus],
+            ['status' => ['required', 'in:pending,in_progress,resolved,rejected']]
+        )->validate();
+
+        $feedback = Feedback::findOrFail($feedbackId);
+        $feedback->update(['status' => $newStatus]);
+        session()->flash('success', 'Status aspirasi #'.$feedbackId.' berhasil diubah menjadi: '.ucfirst($newStatus));
     }
 
     /**
@@ -134,15 +160,19 @@ class ManageFeedbacks extends Component
      */
     public function deleteFeedback(int $feedbackId)
     {
+        $this->authorizeAdmin();
+
         $feedback = Feedback::find($feedbackId);
         if ($feedback) {
             $feedback->delete();
-            session()->flash('success', 'Aspirasi #' . $feedbackId . ' berhasil dihapus dari sistem.');
+            session()->flash('success', 'Aspirasi #'.$feedbackId.' berhasil dihapus dari sistem.');
         }
     }
 
     public function resetFilters()
     {
+        $this->authorizeAdmin();
+
         $this->reset(['search', 'category', 'status', 'urgency']);
         $this->resetPage();
         $this->clearSelection();
@@ -150,29 +180,29 @@ class ManageFeedbacks extends Component
 
     protected function getFilteredQuery(): Builder
     {
-        $query = Feedback::with(['user', 'category', 'feedbackType', 'responses'])
+        $query = Feedback::with(['user', 'category', 'feedbackType'])
             ->withCount('upvotes');
 
-        if (!empty($this->search)) {
+        if (! empty($this->search)) {
             $query->where(function ($q) {
-                $q->where('title', 'like', '%' . $this->search . '%')
-                  ->orWhere('description', 'like', '%' . $this->search . '%')
-                  ->orWhere('ai_summary', 'like', '%' . $this->search . '%')
-                  ->orWhereHas('user', function ($uq) {
-                      $uq->where('name', 'like', '%' . $this->search . '%');
-                  });
+                $q->where('title', 'like', '%'.$this->search.'%')
+                    ->orWhere('description', 'like', '%'.$this->search.'%')
+                    ->orWhere('ai_summary', 'like', '%'.$this->search.'%')
+                    ->orWhereHas('user', function ($uq) {
+                        $uq->where('name', 'like', '%'.$this->search.'%');
+                    });
             });
         }
 
-        if (!empty($this->category)) {
+        if (! empty($this->category)) {
             $query->where('category_id', $this->category);
         }
 
-        if (!empty($this->status)) {
+        if (! empty($this->status)) {
             $query->where('status', $this->status);
         }
 
-        if (!empty($this->urgency)) {
+        if (! empty($this->urgency)) {
             $query->where('urgency', $this->urgency);
         }
 
@@ -181,6 +211,8 @@ class ManageFeedbacks extends Component
 
     public function render()
     {
+        $this->authorizeAdmin();
+
         $feedbacks = $this->getFilteredQuery()->paginate(10);
 
         return view('livewire.admin.manage-feedbacks', [
@@ -188,5 +220,10 @@ class ManageFeedbacks extends Component
             'categories' => Category::all(),
             'feedbackTypes' => FeedbackType::all(),
         ]);
+    }
+
+    private function authorizeAdmin(): void
+    {
+        abort_unless(Auth::user()?->role === 'admin', 403, 'Akses khusus untuk administrator.');
     }
 }

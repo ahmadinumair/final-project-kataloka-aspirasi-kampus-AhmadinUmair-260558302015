@@ -33,14 +33,16 @@
 
                 <!-- Actions: Upvote & Delete -->
                 <div class="flex items-center gap-2">
-                    <button type="button" wire:click="toggleUpvote"
-                        class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all
-                        {{ $feedback->isUpvotedBy(auth()->user()) ? 'bg-black text-[#B5F938] shadow-sm' : 'bg-slate-100 text-slate-800 hover:bg-[#B5F938] hover:text-black' }}">
-                        <svg class="w-4 h-4" fill="{{ $feedback->isUpvotedBy(auth()->user()) ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"></path>
-                        </svg>
-                        <span>Dukung Aspirasi ({{ $feedback->upvotes->count() }})</span>
-                    </button>
+                    @if($feedback->is_public)
+                        <button type="button" wire:click="toggleUpvote"
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all
+                            {{ $feedback->isUpvotedBy(auth()->user()) ? 'bg-black text-[#B5F938] shadow-sm' : 'bg-slate-100 text-slate-800 hover:bg-[#B5F938] hover:text-black' }}">
+                            <svg class="w-4 h-4" fill="{{ $feedback->isUpvotedBy(auth()->user()) ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"></path>
+                            </svg>
+                            <span>Dukung Aspirasi ({{ $feedback->upvotes->count() }})</span>
+                        </button>
+                    @endif
 
                     @auth
                         @if(auth()->id() === $feedback->user_id)
@@ -130,8 +132,8 @@
                 <div>
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Foto Bukti / Lampiran Aduan</h3>
                     <div class="rounded-[28px] overflow-hidden border border-black/10 bg-slate-100 max-w-xl shadow-xs">
-                        <a href="{{ asset('storage/' . $feedback->image_path) }}" target="_blank" class="block group relative">
-                            <img src="{{ asset('storage/' . $feedback->image_path) }}" alt="{{ $feedback->title }}" class="w-full max-h-96 object-cover group-hover:scale-102 transition-transform duration-300">
+                        <a href="{{ route('feedbacks.image', $feedback) }}" target="_blank" class="block group relative">
+                            <img src="{{ route('feedbacks.image', $feedback) }}" alt="{{ $feedback->title }}" class="w-full max-h-96 object-cover group-hover:scale-102 transition-transform duration-300">
                             <div class="absolute bottom-3 right-3 bg-black/80 text-white text-[11px] font-space font-bold px-3 py-1.5 rounded-full backdrop-blur-xs flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                                 <span>Lihat Ukuran Penuh</span>

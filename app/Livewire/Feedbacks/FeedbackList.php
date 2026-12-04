@@ -39,6 +39,11 @@ class FeedbackList extends Component
     #[Url(history: true)]
     public string $sort = 'latest'; // 'latest', 'popular', 'urgent'
 
+    public function mount(): void
+    {
+        $this->normalizeTab();
+    }
+
     public function updatingSearch()
     {
         $this->resetPage();
@@ -64,6 +69,11 @@ class FeedbackList extends Component
         $this->resetPage();
     }
 
+    public function updatedTab(): void
+    {
+        $this->normalizeTab();
+    }
+
     public function updatingSort()
     {
         $this->resetPage();
@@ -80,10 +90,13 @@ class FeedbackList extends Component
      */
     public function toggleUpvote(int $feedbackId)
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             session()->flash('error', 'Silakan masuk terlebih dahulu untuk memberikan dukungan (upvote).');
+
             return $this->redirect(route('login'), navigate: true);
         }
+
+        Feedback::where('is_public', true)->findOrFail($feedbackId);
 
         $userId = Auth::id();
         $upvote = FeedbackUpvote::where('feedback_id', $feedbackId)
@@ -93,7 +106,7 @@ class FeedbackList extends Component
         if ($upvote) {
             $upvote->delete();
         } else {
-            FeedbackUpvote::create([
+            FeedbackUpvote::firstOrCreate([
                 'feedback_id' => $feedbackId,
                 'user_id' => $userId,
             ]);
@@ -105,7 +118,7 @@ class FeedbackList extends Component
      */
     public function deleteFeedback(int $feedbackId)
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             abort(403);
         }
 
@@ -114,7 +127,7 @@ class FeedbackList extends Component
         $isAuthor = $user->id === $feedback->user_id;
         $isAdmin = $user->role === 'admin';
 
-        if (!$isAuthor && !$isAdmin) {
+        if (! $isAuthor && ! $isAdmin) {
             abort(403, 'Anda tidak memiliki hak akses untuk menghapus aspirasi ini.');
         }
 
@@ -131,6 +144,7 @@ class FeedbackList extends Component
 
     public function render()
     {
+        $this->normalizeTab();
         $userId = Auth::id();
 
         // Optimized Query: Hanya memuat relasi penting dan hitungan dalam 1 kali proses
@@ -144,7 +158,7 @@ class FeedbackList extends Component
                 } else {
                     $q->whereRaw('1 = 0');
                 }
-            }
+            },
         ])->withCount(['upvotes', 'responses']);
 
         // Tab Filter: Semua vs Aspirasi Saya
@@ -168,26 +182,26 @@ class FeedbackList extends Component
         }
 
         // Live Search
-        if (!empty($this->search)) {
+        if (! empty($this->search)) {
             $query->where(function ($q) {
-                $q->where('title', 'like', '%' . $this->search . '%')
-                  ->orWhere('description', 'like', '%' . $this->search . '%')
-                  ->orWhere('ai_summary', 'like', '%' . $this->search . '%');
+                $q->where('title', 'like', '%'.$this->search.'%')
+                    ->orWhere('description', 'like', '%'.$this->search.'%')
+                    ->orWhere('ai_summary', 'like', '%'.$this->search.'%');
             });
         }
 
         // Filter Category
-        if (!empty($this->category)) {
+        if (! empty($this->category)) {
             $query->where('category_id', $this->category);
         }
 
         // Filter Type
-        if (!empty($this->type)) {
+        if (! empty($this->type)) {
             $query->where('type_id', $this->type);
         }
 
         // Filter Status
-        if (!empty($this->status)) {
+        if (! empty($this->status)) {
             $query->where('status', $this->status);
         }
 
@@ -205,9 +219,10 @@ class FeedbackList extends Component
         // Ambil data kategori & tipe langsung dari Eloquent (hindari serialisasi cache yang menghasilkan __PHP_Incomplete_Class)
         $categories = Category::all();
         $feedbackTypes = FeedbackType::all();
-        $totalCount = Feedback::count();
-        $resolvedCount = Feedback::where('status', 'resolved')->count();
-        $pendingCount = Feedback::where('status', 'pending')->count();
+        $publicFeedbacks = Feedback::where('is_public', true);
+        $totalCount = (clone $publicFeedbacks)->count();
+        $resolvedCount = (clone $publicFeedbacks)->where('status', 'resolved')->count();
+        $pendingCount = (clone $publicFeedbacks)->where('status', 'pending')->count();
 
         $activeSurvey = Survey::with(['questions', 'responses' => function ($q) use ($userId) {
             if ($userId) {
@@ -215,7 +230,7 @@ class FeedbackList extends Component
             } else {
                 $q->whereRaw('1 = 0');
             }
-        }])->where('is_active', true)->latest()->first();
+        }])->withCount('responses')->where('is_active', true)->latest()->first();
 
         return view('livewire.feedbacks.feedback-list', [
             'feedbacks' => $feedbacks,
@@ -226,5 +241,12 @@ class FeedbackList extends Component
             'pendingCount' => $pendingCount,
             'activeSurvey' => $activeSurvey,
         ]);
+    }
+
+    private function normalizeTab(): void
+    {
+        if (! in_array($this->tab, ['all', 'my'], true)) {
+            $this->tab = 'all';
+        }
     }
 }
