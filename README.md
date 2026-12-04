@@ -77,7 +77,7 @@ Desain antarmuka Kataloka mengusung estetika visual modern yang terinspirasi dar
 
 1. **Clone repository ini:**
    ```bash
-   git clone https://github.com/ahmadinumair/kataloka-finalproject.git Kataloka
+   git clone https://github.com/ahmadinumair/final-project-kataloka-aspirasi-kampus-AhmadinUmair-260558302015.git Kataloka
    cd Kataloka
    ```
 
