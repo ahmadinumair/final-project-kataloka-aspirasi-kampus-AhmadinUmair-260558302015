@@ -113,7 +113,7 @@
                             <a href="{{ route('login') }}" wire:navigate class="px-1 sm:px-5 py-2 text-[10px] sm:text-xs font-space font-bold text-slate-800 hover:text-black rounded-full hover:bg-black/5 transition-colors">
                                 Masuk
                             </a>
-                            <a href="{{ route('register') }}" wire:navigate class="px-1.5 sm:px-5 py-2 text-[10px] sm:text-xs font-space font-bold text-black bg-[#B5F938] hover:bg-[#a5f123] rounded-full shadow-sm hover:shadow transition-all whitespace-nowrap">
+                            <a href="{{ route('register') }}" wire:navigate class="px-3 sm:px-5 py-2 text-[10px] sm:text-xs font-space font-bold text-black bg-[#B5F938] hover:bg-[#a5f123] rounded-full shadow-sm hover:shadow transition-all whitespace-nowrap">
                                 Daftar
                             </a>
                         </div>
@@ -145,7 +145,7 @@
 
     <!-- Global Floating Toast / Alert Notifications (Auto-dismiss 4 Detik dengan Alpine.js) -->
     @if (session()->has('success') || session()->has('ai_notice') || session()->has('error'))
-        <div class="relative z-30 mx-auto flex w-full max-w-7xl flex-col items-stretch gap-2.5 px-4 pt-3 sm:items-end sm:px-6 sm:pt-4 lg:px-8">
+        <div class="fixed top-32 left-4 right-4 sm:left-auto sm:right-6 md:top-24 lg:right-8 xl:right-[calc((100%_-_80rem)_/_2_+_2rem)] z-50 flex w-auto flex-col gap-2.5 sm:w-full sm:max-w-sm pointer-events-none">
         @if (session()->has('success'))
             <div x-data="{ show: true }"
                  x-init="setTimeout(() => show = false, 4000)"
