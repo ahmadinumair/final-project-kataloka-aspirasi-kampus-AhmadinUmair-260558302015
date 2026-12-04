@@ -37,18 +37,18 @@
             <div class="flex items-center justify-between h-20">
 
                 <!-- Brand / Logo (Ikon Unik & Font Beda) -->
-                <div class="flex items-center gap-8">
-                    <a href="{{ route('feedbacks.index') }}" wire:navigate class="flex items-center gap-2.5 group">
+                <div class="flex min-w-0 items-center gap-4 sm:gap-8">
+                    <a href="{{ route('feedbacks.index') }}" wire:navigate class="flex shrink-0 items-center gap-1 sm:gap-2.5 whitespace-nowrap group">
                         <!-- Custom Icon: Black circle with 3 vibrant lime sound/speech slashes -->
-                        <div class="w-10 h-10 rounded-full bg-black flex items-center justify-center text-[#B5F938] shadow-sm group-hover:scale-105 transition-transform duration-300">
+                        <div class="w-7 h-7 sm:w-10 sm:h-10 shrink-0 rounded-full bg-black flex items-center justify-center text-[#B5F938] shadow-sm group-hover:scale-105 transition-transform duration-300">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
                                 <line x1="7" y1="15" x2="7" y2="9"></line>
                                 <line x1="12" y1="18" x2="12" y2="6"></line>
                                 <line x1="17" y1="14" x2="17" y2="10"></line>
                             </svg>
                         </div>
-                        <div class="flex items-baseline">
-                            <span class="font-syne text-2xl font-extrabold tracking-tight text-black group-hover:opacity-90 transition-opacity">
+                        <div class="flex items-baseline whitespace-nowrap">
+                            <span class="font-syne text-base sm:text-2xl font-extrabold tracking-tight text-black group-hover:opacity-90 transition-opacity whitespace-nowrap">
                                 kata<span class="text-slate-900">loka</span><span class="inline-block w-2 h-2 rounded-full bg-[#B5F938] ml-1"></span>
                             </span>
                         </div>
@@ -91,7 +91,7 @@
                 </div>
 
                 <!-- Right Side: Auth -->
-                <div class="flex items-center gap-3">
+                <div class="flex shrink-0 items-center gap-2 sm:gap-3">
                     @auth
                         <div class="flex items-center gap-3">
                             <div class="text-right hidden sm:block">
@@ -110,11 +110,12 @@
                         </div>
                     @else
                         <div class="flex items-center gap-2">
-                            <a href="{{ route('login') }}" wire:navigate class="px-5 py-2 text-xs font-space font-bold text-slate-800 hover:text-black rounded-full hover:bg-black/5 transition-colors">
+                            <a href="{{ route('login') }}" wire:navigate class="px-1 sm:px-5 py-2 text-[10px] sm:text-xs font-space font-bold text-slate-800 hover:text-black rounded-full hover:bg-black/5 transition-colors">
                                 Masuk
                             </a>
-                            <a href="{{ route('register') }}" wire:navigate class="px-5 py-2 text-xs font-space font-bold text-black bg-[#B5F938] hover:bg-[#a5f123] rounded-full shadow-sm hover:shadow transition-all">
-                                Daftar Sekarang
+                            <a href="{{ route('register') }}" wire:navigate class="px-1.5 sm:px-5 py-2 text-[10px] sm:text-xs font-space font-bold text-black bg-[#B5F938] hover:bg-[#a5f123] rounded-full shadow-sm hover:shadow transition-all whitespace-nowrap">
+                                <span class="sm:hidden">Daftar</span>
+                                <span class="hidden sm:inline">Daftar Sekarang</span>
                             </a>
                         </div>
                     @endauth
@@ -123,19 +124,19 @@
         </div>
 
         <!-- Mobile sub-navigation -->
-        <div class="md:hidden flex items-center justify-around border-t border-slate-200/60 py-2.5 px-4 bg-white/70 text-xs font-space">
-            <a href="{{ route('feedbacks.index') }}" wire:navigate class="font-bold {{ request()->routeIs('feedbacks.index') ? 'text-black bg-[#B5F938] px-3 py-1 rounded-full' : 'text-slate-600' }}">
+        <div class="md:hidden flex items-center justify-around gap-1 border-t border-slate-200/60 py-2.5 px-2 sm:px-4 bg-white/70 text-[11px] sm:text-xs font-space">
+            <a href="{{ route('feedbacks.index') }}" wire:navigate class="whitespace-nowrap text-center font-bold {{ request()->routeIs('feedbacks.index') ? 'text-black bg-[#B5F938] px-2.5 sm:px-3 py-1 rounded-full' : 'text-slate-600' }}">
                 Aspirasi
             </a>
-            <a href="{{ auth()->check() ? route('feedbacks.create') : route('login') }}" wire:navigate class="font-bold {{ request()->routeIs('feedbacks.create') ? 'text-black bg-[#B5F938] px-3 py-1 rounded-full' : 'text-slate-600' }}">
+            <a href="{{ auth()->check() ? route('feedbacks.create') : route('login') }}" wire:navigate class="whitespace-nowrap text-center font-bold {{ request()->routeIs('feedbacks.create') ? 'text-black bg-[#B5F938] px-2.5 sm:px-3 py-1 rounded-full' : 'text-slate-600' }}">
                 + Tulis
             </a>
             @auth
                 @if(auth()->user()->role === 'admin')
-                    <a href="{{ route('admin.dashboard') }}" wire:navigate class="font-bold {{ request()->routeIs('admin.dashboard') ? 'text-white bg-black px-3 py-1 rounded-full' : 'text-slate-600' }}">
+                    <a href="{{ route('admin.dashboard') }}" wire:navigate class="whitespace-nowrap text-center font-bold {{ request()->routeIs('admin.dashboard') ? 'text-white bg-black px-2.5 sm:px-3 py-1 rounded-full' : 'text-slate-600' }}">
                         Dashboard
                     </a>
-                    <a href="{{ route('admin.feedbacks') }}" wire:navigate class="font-bold {{ request()->routeIs('admin.feedbacks') ? 'text-white bg-black px-3 py-1 rounded-full' : 'text-slate-600' }}">
+                    <a href="{{ route('admin.feedbacks') }}" wire:navigate class="whitespace-nowrap text-center font-bold {{ request()->routeIs('admin.feedbacks') ? 'text-white bg-black px-2.5 sm:px-3 py-1 rounded-full' : 'text-slate-600' }}">
                         Kelola
                     </a>
                 @endif
@@ -144,7 +145,7 @@
     </header>
 
     <!-- Global Floating Toast / Alert Notifications (Auto-dismiss 4 Detik dengan Alpine.js) -->
-    <div class="fixed top-24 right-4 sm:right-8 z-50 flex flex-col gap-2.5 max-w-sm sm:max-w-md w-full pointer-events-none">
+    <div class="fixed top-32 inset-x-3 sm:top-24 sm:left-auto sm:right-8 z-50 flex flex-col gap-2.5 sm:max-w-sm w-auto sm:w-full pointer-events-none">
         @if (session()->has('success'))
             <div x-data="{ show: true }"
                  x-init="setTimeout(() => show = false, 4000)"
@@ -157,9 +158,9 @@
                  x-transition:leave-end="opacity-0 translate-y-2 scale-95"
                  class="pointer-events-auto flex items-center justify-between p-4 text-xs font-space font-bold text-black rounded-2xl bg-[#B5F938] border border-black/10 shadow-xl shadow-black/10"
                  role="alert">
-                <div class="flex items-center gap-2.5">
+                <div class="flex min-w-0 flex-1 items-center gap-2.5">
                     <span class="w-6 h-6 rounded-full bg-black text-[#B5F938] flex items-center justify-center font-bold text-xs shrink-0">✓</span>
-                    <span class="leading-relaxed">{{ session('success') }}</span>
+                    <span class="min-w-0 break-words leading-relaxed">{{ session('success') }}</span>
                 </div>
                 <button type="button" @click="show = false" class="text-black/60 hover:text-black font-bold p-1 ml-2 transition-colors shrink-0">
                     ✕
@@ -179,9 +180,9 @@
                  x-transition:leave-end="opacity-0 translate-y-2 scale-95"
                  class="pointer-events-auto flex items-center justify-between p-4 text-xs font-space font-bold text-white rounded-2xl bg-black border border-white/10 shadow-xl shadow-black/15"
                  role="alert">
-                <div class="flex items-center gap-2.5">
+                <div class="flex min-w-0 flex-1 items-center gap-2.5">
                     <span class="w-6 h-6 rounded-full bg-[#B5F938] text-black flex items-center justify-center font-bold text-xs shrink-0">⚡</span>
-                    <span class="leading-relaxed">{{ session('ai_notice') }}</span>
+                    <span class="min-w-0 break-words leading-relaxed">{{ session('ai_notice') }}</span>
                 </div>
                 <button type="button" @click="show = false" class="text-white/60 hover:text-white font-bold p-1 ml-2 transition-colors shrink-0">
                     ✕
@@ -201,9 +202,9 @@
                  x-transition:leave-end="opacity-0 translate-y-2 scale-95"
                  class="pointer-events-auto flex items-center justify-between p-4 text-xs font-space font-bold text-white rounded-2xl bg-rose-600 border border-rose-700 shadow-xl shadow-rose-950/20"
                  role="alert">
-                <div class="flex items-center gap-2.5">
+                <div class="flex min-w-0 flex-1 items-center gap-2.5">
                     <span class="w-6 h-6 rounded-full bg-white text-rose-600 flex items-center justify-center font-bold text-xs shrink-0">✕</span>
-                    <span class="leading-relaxed">{{ session('error') }}</span>
+                    <span class="min-w-0 break-words leading-relaxed">{{ session('error') }}</span>
                 </div>
                 <button type="button" @click="show = false" class="text-white/60 hover:text-white font-bold p-1 ml-2 transition-colors shrink-0">
                     ✕
@@ -220,8 +221,8 @@
     <!-- Footer -->
     <footer class="mt-auto border-t border-slate-200 bg-white py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 font-space">
-            <div class="flex items-center gap-2">
-                <span class="font-syne text-lg font-bold text-black">kata<span class="text-slate-900">loka</span><span class="inline-block w-1.5 h-1.5 rounded-full bg-[#B5F938] ml-0.5"></span></span>
+            <div class="flex flex-wrap items-center justify-center gap-2 text-center">
+                <span class="whitespace-nowrap font-syne text-lg font-bold text-black">kata<span class="text-slate-900">loka</span><span class="inline-block w-1.5 h-1.5 rounded-full bg-[#B5F938] ml-0.5"></span></span>
                 <span>— Platform Aspirasi Kampus Cerdas</span>
             </div>
             <p>&copy; {{ date('Y') }} Kataloka. Terintegrasi Analisis AI & Livewire.</p>

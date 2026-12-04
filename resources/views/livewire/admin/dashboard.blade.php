@@ -1,11 +1,11 @@
-<div class="space-y-8 font-space">
+<div class="min-w-0 space-y-8 font-space">
     <!-- Top Header -->
-    <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
+    <div class="flex min-w-0 flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <div class="min-w-0">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-[#B5F938] text-black mb-2 uppercase">
                 ⚙️ Area Administrator
             </span>
-            <h1 class="font-syne text-3xl sm:text-4xl font-extrabold text-black tracking-tight">
+            <h1 class="font-syne text-2xl sm:text-4xl font-extrabold text-black tracking-tight break-words">
                 Statistik & Analitik Aspirasi
             </h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">
@@ -13,9 +13,9 @@
             </p>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="w-full sm:w-auto">
             <a href="{{ route('admin.feedbacks') }}" wire:navigate
-                class="px-6 py-3 bg-black hover:bg-slate-900 text-white rounded-full text-xs sm:text-sm font-bold shadow-sm transition-colors flex items-center gap-2">
+                class="w-full sm:w-auto justify-center px-5 sm:px-6 py-3 bg-black hover:bg-slate-900 text-white rounded-full text-xs sm:text-sm font-bold shadow-sm transition-colors flex items-center gap-2">
                 <span>Kelola Semua Data</span>
                 <svg class="w-4 h-4 text-[#B5F938]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
             </a>
@@ -25,30 +25,30 @@
     <!-- 4 Metrik Cards (Inspired by Moonli High-Contrast Bento Cards) -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Card 1: Total Aspirasi (Solid Black) -->
-        <div class="bg-black text-white p-6 rounded-[28px] shadow-sm flex flex-col justify-between">
+        <div class="min-w-0 bg-black text-white p-4 sm:p-6 rounded-[28px] shadow-sm flex flex-col justify-between">
             <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Aspirasi</p>
-            <p class="font-syne text-4xl font-extrabold text-[#B5F938] my-2">{{ $totalFeedbacks }}</p>
+            <p class="font-syne text-3xl sm:text-4xl font-extrabold text-[#B5F938] my-2">{{ $totalFeedbacks }}</p>
             <p class="text-[11px] text-slate-400">Dari {{ $totalUsers }} mahasiswa aktif</p>
         </div>
 
         <!-- Card 2: Pending (Off-White with Amber) -->
-        <div class="bg-white p-6 rounded-[28px] border border-slate-200/80 shadow-xs flex flex-col justify-between">
+        <div class="min-w-0 bg-white p-4 sm:p-6 rounded-[28px] border border-slate-200/80 shadow-xs flex flex-col justify-between">
             <p class="text-[11px] font-bold text-amber-700 uppercase tracking-wider">Menunggu (Pending)</p>
-            <p class="font-syne text-4xl font-extrabold text-black my-2">{{ $pendingFeedbacks }}</p>
+            <p class="font-syne text-3xl sm:text-4xl font-extrabold text-black my-2">{{ $pendingFeedbacks }}</p>
             <p class="text-[11px] text-slate-500">Perlu verifikasi & disposisi</p>
         </div>
 
         <!-- Card 3: In Progress (Soft Gray Container) -->
-        <div class="bg-[#ECEEE8] p-6 rounded-[28px] border border-black/5 shadow-xs flex flex-col justify-between">
+        <div class="min-w-0 bg-[#ECEEE8] p-4 sm:p-6 rounded-[28px] border border-black/5 shadow-xs flex flex-col justify-between">
             <p class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Sedang Diproses</p>
-            <p class="font-syne text-4xl font-extrabold text-black my-2">{{ $inProgressFeedbacks }}</p>
+            <p class="font-syne text-3xl sm:text-4xl font-extrabold text-black my-2">{{ $inProgressFeedbacks }}</p>
             <p class="text-[11px] text-slate-600">Dalam koordinasi tim teknis</p>
         </div>
 
         <!-- Card 4: Resolved (Vibrant Lime Green) -->
-        <div class="bg-[#B5F938] text-black p-6 rounded-[28px] shadow-sm flex flex-col justify-between">
+        <div class="min-w-0 bg-[#B5F938] text-black p-4 sm:p-6 rounded-[28px] shadow-sm flex flex-col justify-between">
             <p class="text-[11px] font-bold text-black uppercase tracking-wider">Tuntas Diselesaikan</p>
-            <p class="font-syne text-4xl font-extrabold text-black my-2">{{ $resolvedFeedbacks }}</p>
+            <p class="font-syne text-3xl sm:text-4xl font-extrabold text-black my-2">{{ $resolvedFeedbacks }}</p>
             <p class="text-[11px] text-slate-800 font-semibold">Solusi resmi telah diterbitkan</p>
         </div>
     </div>
@@ -56,9 +56,9 @@
     <!-- Charts Section (Bar & Doughnut Charts dengan Palet Baru) -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Chart 1: Aspirasi per Kategori -->
-        <div class="bg-white p-6 sm:p-8 rounded-[32px] border border-slate-200/80 shadow-xs">
-            <div class="flex items-center justify-between mb-6">
-                <div>
+        <div class="min-w-0 bg-white p-4 sm:p-8 rounded-[32px] border border-slate-200/80 shadow-xs">
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+                <div class="min-w-0">
                     <h3 class="font-syne text-lg font-bold text-black">Distribusi per Kategori</h3>
                     <p class="text-xs text-slate-500">Jumlah aduan di setiap sektor fasilitas & akademik</p>
                 </div>
@@ -70,9 +70,9 @@
         </div>
 
         <!-- Chart 2: Proporsi Status Aspirasi -->
-        <div class="bg-white p-6 sm:p-8 rounded-[32px] border border-slate-200/80 shadow-xs">
-            <div class="flex items-center justify-between mb-6">
-                <div>
+        <div class="min-w-0 bg-white p-4 sm:p-8 rounded-[32px] border border-slate-200/80 shadow-xs">
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+                <div class="min-w-0">
                     <h3 class="font-syne text-lg font-bold text-black">Proporsi Status Penanganan</h3>
                     <p class="text-xs text-slate-500">Rasio tuntas vs pending dalam sistem</p>
                 </div>
@@ -86,7 +86,7 @@
 
     <!-- Urgent AI Aspirations Section -->
     @if($recentUrgent->count() > 0)
-        <div class="bg-black text-white rounded-[32px] p-7 sm:p-8 shadow-sm">
+        <div class="min-w-0 bg-black text-white rounded-[32px] p-4 sm:p-8 shadow-sm">
             <div class="flex items-center justify-between mb-6">
                 <div class="flex items-center gap-2.5">
                     <span class="text-xl">🚨</span>
@@ -99,8 +99,8 @@
 
             <div class="space-y-3">
                 @foreach($recentUrgent as $urgent)
-                    <div class="bg-[#18191B] p-5 rounded-2xl border border-white/10 flex flex-wrap items-center justify-between gap-4">
-                        <div class="max-w-xl">
+                    <div class="bg-[#18191B] p-4 sm:p-5 rounded-2xl border border-white/10 flex flex-wrap items-center justify-between gap-4">
+                        <div class="min-w-0 max-w-xl">
                             <div class="flex items-center gap-2 mb-1.5">
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#B5F938] text-black">
                                     {{ strtoupper($urgent->urgency) }}
@@ -111,7 +111,7 @@
                             <p class="text-xs text-slate-400 line-clamp-1 mt-1">{{ $urgent->ai_summary ?? $urgent->description }}</p>
                         </div>
                         <a href="{{ route('feedbacks.detail', $urgent->id) }}" wire:navigate
-                            class="px-4 py-2 bg-[#B5F938] hover:bg-[#a6f021] text-black rounded-full text-xs font-bold transition-all">
+                            class="shrink-0 px-4 py-2 bg-[#B5F938] hover:bg-[#a6f021] text-black rounded-full text-xs font-bold transition-all">
                             Tindak Lanjut →
                         </a>
                     </div>
@@ -121,10 +121,10 @@
     @endif
 
     <!-- SURVEY / KUESIONER EVALUASI MAHASISWA SECTION (Dapat Dibuat & Dihapus Kapanpun Oleh Admin) -->
-    <div class="bg-white rounded-[32px] border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-6">
+    <div class="min-w-0 bg-white rounded-[32px] border border-slate-200/80 p-4 sm:p-8 shadow-xs space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
             <div>
-                <div class="flex items-center gap-2 mb-1">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
                     <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#B5F938] text-black uppercase">
                         📋 Manajemen Survei & Evaluasi
                     </span>
@@ -151,9 +151,9 @@
 
         <!-- Form Tambah Survei Baru (Collapsible / Modal Inline) -->
         @if($showSurveyForm)
-            <div class="p-6 sm:p-8 rounded-[28px] bg-[#F7F8F5] border-2 border-black/10 space-y-6 transition-all">
-                <div class="flex items-center justify-between">
-                    <div>
+            <div class="p-4 sm:p-8 rounded-[28px] bg-[#F7F8F5] border-2 border-black/10 space-y-6 transition-all">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0">
                         <h4 class="font-syne text-lg font-bold text-black flex items-center gap-2">
                             <span>✨</span> Buat Form Kuesioner Baru
                         </h4>
@@ -267,10 +267,10 @@
         <!-- Daftar Survei yang Ada -->
         <div class="space-y-4">
             @forelse($surveys as $survey)
-                <div class="p-6 rounded-[28px] border border-slate-200/90 hover:border-black transition-all bg-[#FDFDFD] space-y-4">
+                <div class="min-w-0 p-4 sm:p-6 rounded-[28px] border border-slate-200/90 hover:border-black transition-all bg-[#FDFDFD] space-y-4">
                     <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div class="space-y-1 max-w-xl">
-                            <div class="flex items-center gap-2">
+                        <div class="min-w-0 space-y-1 max-w-xl">
+                            <div class="flex flex-wrap items-center gap-2">
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ $survey->is_active ? 'bg-[#B5F938] text-black' : 'bg-slate-200 text-slate-600' }}">
                                     {{ $survey->is_active ? '● Aktif (Ditampilkan)' : '✕ Ditutup' }}
                                 </span>
@@ -292,7 +292,7 @@
                         </div>
 
                         <!-- Action Controls Admin -->
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <a href="{{ route('surveys.fill', $survey->id) }}" target="_blank"
                                 class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#ECEEE8] hover:bg-black hover:text-white text-black transition-colors"
                                 title="Buka form tampilan mahasiswa">
@@ -317,19 +317,19 @@
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
                         <div class="p-3 bg-white rounded-2xl border border-slate-100 shadow-2xs">
                             <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Total Responden</p>
-                            <p class="font-syne text-xl font-bold text-black mt-0.5">{{ $survey->responses->count() }} Mahasiswa</p>
+                            <p class="font-syne text-lg sm:text-xl font-bold text-black mt-0.5 break-words">{{ $survey->responses->count() }} Mahasiswa</p>
                         </div>
 
                         <div class="p-3 bg-white rounded-2xl border border-slate-100 shadow-2xs">
                             <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Rata-Rata Kepuasan</p>
-                            <p class="font-syne text-xl font-bold text-black mt-0.5">
+                            <p class="font-syne text-lg sm:text-xl font-bold text-black mt-0.5 break-words">
                                 {{ $survey->average_score > 0 ? $survey->average_score . ' / 5.0 ⭐' : 'Belum Ada Skor' }}
                             </p>
                         </div>
 
                         <div class="p-3 bg-white rounded-2xl border border-slate-100 shadow-2xs">
                             <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Jumlah Pertanyaan</p>
-                            <p class="font-syne text-xl font-bold text-black mt-0.5">{{ $survey->questions->count() }} Butir</p>
+                            <p class="font-syne text-lg sm:text-xl font-bold text-black mt-0.5 break-words">{{ $survey->questions->count() }} Butir</p>
                         </div>
 
                         <div class="p-3 bg-white rounded-2xl border border-slate-100 shadow-2xs">
@@ -354,11 +354,11 @@
                                         $ansCount = $question->answers()->count();
                                     @endphp
                                     <div class="p-3 bg-white rounded-xl border border-slate-100 flex flex-wrap items-center justify-between text-xs gap-2">
-                                        <div class="flex items-center gap-2">
+                                        <div class="flex min-w-0 items-center gap-2">
                                             <span class="w-5 h-5 rounded-full bg-[#ECEEE8] text-black font-bold text-[10px] flex items-center justify-center">
                                                 {{ $qIdx + 1 }}
                                             </span>
-                                            <span class="font-medium text-slate-800">{{ $question->question }}</span>
+                                            <span class="min-w-0 font-medium text-slate-800 break-words">{{ $question->question }}</span>
                                         </div>
                                         <div class="flex items-center gap-3">
                                             <span class="text-[11px] text-slate-400">{{ $ansCount }} jawaban</span>
