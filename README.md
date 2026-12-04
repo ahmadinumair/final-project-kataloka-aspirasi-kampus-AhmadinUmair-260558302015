@@ -77,7 +77,7 @@ Desain antarmuka Kataloka mengusung estetika visual modern yang terinspirasi dar
 
 1. **Clone repository ini:**
    ```bash
-   git clone <url-repository>
+   git clone https://github.com/ahmadinumair/final-project-kataloka-aspirasi-kampus-AhmadinUmair-260558302015.git Kataloka
    cd Kataloka
    ```
 
@@ -91,9 +91,10 @@ Desain antarmuka Kataloka mengusung estetika visual modern yang terinspirasi dar
    Salin file `.env.example` menjadi `.env` lalu sesuaikan konfigurasi database:
    ```bash
    cp .env.example .env
+   php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
    php artisan key:generate
    ```
-   `.env.example` menggunakan SQLite secara bawaan. Pastikan file `database/database.sqlite` tersedia. Jika ingin menggunakan MySQL/MariaDB, ubah pengaturan database di `.env`:
+   `.env.example` menggunakan SQLite secara bawaan. Perintah di atas membuat file database jika belum tersedia. Jika ingin menggunakan MySQL/MariaDB, ubah pengaturan database di `.env`:
    ```env
    DB_CONNECTION=mysql
    DB_HOST=127.0.0.1
@@ -109,7 +110,7 @@ Desain antarmuka Kataloka mengusung estetika visual modern yang terinspirasi dar
 
 4. **Migrasi Database & Seeding Data Awal:**
    ```bash
-   php artisan migrate:fresh --seed
+   php artisan migrate --seed
    ```
 
 5. **Hubungkan Symlink Storage (Untuk Foto Bukti Aduan):**
