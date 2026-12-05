@@ -181,7 +181,7 @@ class ManageFeedbacks extends Component
     protected function getFilteredQuery(): Builder
     {
         $query = Feedback::with(['user', 'category', 'feedbackType'])
-            ->withCount('upvotes');
+            ->withCount(['upvotes', 'responses']);
 
         if (! empty($this->search)) {
             $query->where(function ($q) {

@@ -389,7 +389,7 @@
     </div>
 
     <!-- Scripts for Chart.js initialization (Support both direct load & wire:navigate) -->
-    <script>
+    <script nonce="{{ Illuminate\Support\Facades\Vite::cspNonce() }}">
         function initKatalokaCharts() {
             if (typeof Chart === 'undefined') {
                 return;

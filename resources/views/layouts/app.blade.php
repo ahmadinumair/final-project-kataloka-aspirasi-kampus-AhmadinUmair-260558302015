@@ -12,7 +12,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
-    <style>
+    <style nonce="{{ Illuminate\Support\Facades\Vite::cspNonce() }}">
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-syne { font-family: 'Syne', sans-serif; }
         .font-space { font-family: 'Space Grotesk', sans-serif; }
@@ -148,7 +148,7 @@
         <div class="fixed top-32 left-4 right-4 sm:left-auto sm:right-6 md:top-24 lg:right-8 xl:right-[calc((100%_-_80rem)_/_2_+_2rem)] z-50 flex w-auto flex-col gap-2.5 sm:w-full sm:max-w-sm pointer-events-none">
         @if (session()->has('success'))
             <div x-data="{ show: true }"
-                 x-init="setTimeout(() => show = false, 4000)"
+                 data-auto-dismiss="4000"
                  x-show="show"
                  x-transition:enter="transition ease-out duration-300"
                  x-transition:enter-start="opacity-0 translate-y-2 scale-95"
@@ -162,7 +162,7 @@
                     <span class="w-6 h-6 rounded-full bg-black text-[#B5F938] flex items-center justify-center font-bold text-xs shrink-0">✓</span>
                     <span class="min-w-0 break-words leading-relaxed">{{ session('success') }}</span>
                 </div>
-                <button type="button" @click="show = false" class="text-black/60 hover:text-black font-bold p-1 ml-2 transition-colors shrink-0">
+                <button type="button" @click="show = false" data-toast-dismiss class="text-black/60 hover:text-black font-bold p-1 ml-2 transition-colors shrink-0">
                     ✕
                 </button>
             </div>
@@ -170,7 +170,7 @@
 
         @if (session()->has('ai_notice'))
             <div x-data="{ show: true }"
-                 x-init="setTimeout(() => show = false, 4000)"
+                 data-auto-dismiss="4000"
                  x-show="show"
                  x-transition:enter="transition ease-out duration-300"
                  x-transition:enter-start="opacity-0 translate-y-2 scale-95"
@@ -184,7 +184,7 @@
                     <span class="w-6 h-6 rounded-full bg-[#B5F938] text-black flex items-center justify-center font-bold text-xs shrink-0">⚡</span>
                     <span class="min-w-0 break-words leading-relaxed">{{ session('ai_notice') }}</span>
                 </div>
-                <button type="button" @click="show = false" class="text-white/60 hover:text-white font-bold p-1 ml-2 transition-colors shrink-0">
+                <button type="button" @click="show = false" data-toast-dismiss class="text-white/60 hover:text-white font-bold p-1 ml-2 transition-colors shrink-0">
                     ✕
                 </button>
             </div>
@@ -192,7 +192,7 @@
 
         @if (session()->has('error'))
             <div x-data="{ show: true }"
-                 x-init="setTimeout(() => show = false, 4500)"
+                 data-auto-dismiss="4500"
                  x-show="show"
                  x-transition:enter="transition ease-out duration-300"
                  x-transition:enter-start="opacity-0 translate-y-2 scale-95"
@@ -206,7 +206,7 @@
                     <span class="w-6 h-6 rounded-full bg-white text-rose-600 flex items-center justify-center font-bold text-xs shrink-0">✕</span>
                     <span class="min-w-0 break-words leading-relaxed">{{ session('error') }}</span>
                 </div>
-                <button type="button" @click="show = false" class="text-white/60 hover:text-white font-bold p-1 ml-2 transition-colors shrink-0">
+                <button type="button" @click="show = false" data-toast-dismiss class="text-white/60 hover:text-white font-bold p-1 ml-2 transition-colors shrink-0">
                     ✕
                 </button>
             </div>
@@ -231,7 +231,7 @@
     </footer>
 
     @livewireScripts
-    <script>
+    <script nonce="{{ Illuminate\Support\Facades\Vite::cspNonce() }}">
         document.addEventListener('livewire:navigating', () => {
             const bar = document.getElementById('spa-nav-loader');
             if (bar) {

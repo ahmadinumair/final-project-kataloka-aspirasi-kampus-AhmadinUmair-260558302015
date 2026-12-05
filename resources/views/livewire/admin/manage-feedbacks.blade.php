@@ -15,7 +15,7 @@
 
         <div class="flex items-center gap-2.5">
             <!-- Tombol Cetak / Export Laporan -->
-            <button type="button" onclick="window.print()"
+            <button type="button" data-print
                 class="px-5 py-2.5 bg-white hover:bg-slate-50 text-black border border-slate-300 rounded-full text-xs font-bold shadow-2xs transition-colors flex items-center gap-2">
                 <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                 Cetak / Export Laporan
@@ -186,8 +186,8 @@
 
                             <!-- Respon Count -->
                             <td class="py-4 px-4 whitespace-nowrap">
-                                <span class="inline-flex items-center gap-1 font-bold text-xs {{ $fb->responses->count() > 0 ? 'text-black' : 'text-slate-400' }}">
-                                    💬 {{ $fb->responses->count() }} Respon
+                                <span class="inline-flex items-center gap-1 font-bold text-xs {{ $fb->responses_count > 0 ? 'text-black' : 'text-slate-400' }}">
+                                    💬 {{ $fb->responses_count }} Respon
                                 </span>
                             </td>
 

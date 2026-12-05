@@ -32,6 +32,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Vite;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -53,6 +54,26 @@ class KatalokaTest extends TestCase
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
             ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+
+        $this->app->detectEnvironment(static fn (): string => 'production');
+
+        $response = $this->get('/');
+        $response->assertHeader('Content-Security-Policy');
+
+        $policy = $response->headers->get('Content-Security-Policy');
+        preg_match("/'nonce-([^']+)'/", $policy, $matches);
+
+        $this->assertNotEmpty($matches[1] ?? null);
+        $this->assertStringNotContainsString("'unsafe-eval'", $policy);
+        $this->assertStringContainsString('nonce="'.$matches[1].'"', $response->getContent());
+        $this->assertTrue(config('livewire.csp_safe'));
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $dashboard = $this->actingAs($admin)->get('/admin/dashboard');
+        $dashboard->assertOk();
+        $dashboardNonce = Vite::cspNonce();
+        $this->assertNotEmpty($dashboardNonce);
+        $this->assertStringContainsString('<script nonce="'.$dashboardNonce.'">', $dashboard->getContent());
 
         $this->get('https://localhost/')
             ->assertHeader('Strict-Transport-Security', 'max-age=31536000');
@@ -165,6 +186,45 @@ class KatalokaTest extends TestCase
 
         $responseManage = $this->actingAs($admin)->get('/admin/feedbacks');
         $responseManage->assertStatus(200);
+    }
+
+    public function test_manage_feedbacks_counts_responses_without_per_feedback_queries(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $owner = User::factory()->create(['role' => 'student']);
+        $category = Category::create(['name' => 'Tanggapan']);
+        $type = FeedbackType::create(['name' => 'Aspirasi']);
+
+        foreach (['Aspirasi Satu', 'Aspirasi Dua', 'Aspirasi Tiga'] as $title) {
+            $feedback = Feedback::create([
+                'user_id' => $owner->id,
+                'category_id' => $category->id,
+                'type_id' => $type->id,
+                'title' => $title,
+                'description' => 'Deskripsi aspirasi untuk pengujian hitungan tanggapan.',
+                'status' => 'pending',
+            ]);
+
+            Response::create([
+                'feedback_id' => $feedback->id,
+                'admin_id' => $admin->id,
+                'message' => 'Tanggapan admin untuk pengujian.',
+            ]);
+        }
+
+        $responseQueries = 0;
+        DB::listen(function (QueryExecuted $query) use (&$responseQueries): void {
+            if (str_contains(strtolower($query->sql), 'responses')) {
+                $responseQueries++;
+            }
+        });
+
+        $html = Livewire::actingAs($admin)
+            ->test(ManageFeedbacks::class)
+            ->html();
+
+        $this->assertSame(1, $responseQueries);
+        $this->assertSame(3, substr_count($html, '1 Respon'));
     }
 
     public function test_admin_livewire_actions_reauthorize_the_current_user(): void
@@ -733,6 +793,33 @@ class KatalokaTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertDatabaseMissing('surveys', ['id' => $survey->id]);
+    }
+
+    public function test_survey_creation_rolls_back_if_a_question_cannot_be_saved(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        DB::listen(function (QueryExecuted $query): void {
+            if (str_contains(strtolower($query->sql), 'insert into "survey_questions"')) {
+                throw new \RuntimeException('Simulated survey question insert failure.');
+            }
+        });
+
+        try {
+            Livewire::actingAs($admin)
+                ->test(Dashboard::class)
+                ->set('surveyTitle', 'Survei Pengujian Transaksi')
+                ->set('surveyQuestions', [
+                    ['question' => 'Bagaimana kualitas layanan?', 'type' => 'scale_1_5'],
+                ])
+                ->call('saveSurvey');
+            $this->fail('The simulated question insert failure should be propagated.');
+        } catch (\RuntimeException $exception) {
+            $this->assertSame('Simulated survey question insert failure.', $exception->getMessage());
+        }
+
+        $this->assertDatabaseCount('surveys', 0);
+        $this->assertDatabaseCount('survey_questions', 0);
     }
 
     public function test_private_feedback_is_hidden_from_public_and_other_students(): void

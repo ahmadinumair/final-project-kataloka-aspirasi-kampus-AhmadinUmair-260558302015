@@ -9,6 +9,7 @@ use App\Models\SurveyQuestion;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -112,22 +113,24 @@ class Dashboard extends Component
             'surveyQuestions.*.question.min' => 'Pertanyaan minimal 5 karakter.',
         ]);
 
-        $survey = Survey::create([
-            'title' => trim($this->surveyTitle),
-            'description' => trim($this->surveyDescription),
-            'target_audience' => trim($this->surveyTargetAudience),
-            'is_active' => true,
-            'created_by' => Auth::id(),
-        ]);
-
-        foreach ($this->surveyQuestions as $index => $qData) {
-            SurveyQuestion::create([
-                'survey_id' => $survey->id,
-                'question' => trim($qData['question']),
-                'type' => $qData['type'],
-                'order' => $index + 1,
+        DB::transaction(function (): void {
+            $survey = Survey::create([
+                'title' => trim($this->surveyTitle),
+                'description' => trim($this->surveyDescription),
+                'target_audience' => trim($this->surveyTargetAudience),
+                'is_active' => true,
+                'created_by' => Auth::id(),
             ]);
-        }
+
+            foreach ($this->surveyQuestions as $index => $qData) {
+                SurveyQuestion::create([
+                    'survey_id' => $survey->id,
+                    'question' => trim($qData['question']),
+                    'type' => $qData['type'],
+                    'order' => $index + 1,
+                ]);
+            }
+        });
 
         $this->showSurveyForm = false;
         $this->initDefaultSurveyForm();

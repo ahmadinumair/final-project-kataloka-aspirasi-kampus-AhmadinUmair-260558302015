@@ -26,7 +26,7 @@ Desain antarmuka Kataloka mengusung estetika visual modern yang terinspirasi dar
   - Filter interaktif berdasarkan kategori, status penyelesaian, pencarian live kata kunci, dan pengurutan (Terbaru, Terpopuler, Paling Mendesak).
   - Navigasi paginasi dengan nomor halaman yang rapi.
 - **Dukungan Aspirasi (Upvote):**
-  - Berikan upvote untuk aspirasi mendesak agar mendapat perhatian dan prioritas penanganan lebih cepat oleh pihak kampus.
+  - Berikan upvote pada aspirasi publik untuk menunjukkan dukungan dan membantu menarik perhatian pihak kampus.
 - **Linimasa Progres Penanganan:**
   - Pantau status tindak lanjut aduan melalui 3 tahap visual: *1. Terkirim* ➔ *2. Sedang Diproses* ➔ *3. Tuntas/Selesai*.
 - **Kuesioner / Survei Mahasiswa:**
@@ -41,13 +41,13 @@ Desain antarmuka Kataloka mengusung estetika visual modern yang terinspirasi dar
   - Pemantauan cepat tiket-tiket prioritas tinggi (*Urgent Feedbacks*).
 - **Manajemen Aspirasi & Tanggapan Resmi:**
   - Admin dapat memperbarui status tiket (*Pending*, *Sedang Diproses*, *Tuntas*, atau *Ditolak*).
-  - Mengirimkan tanggapan resmi dari pihak kampus yang langsung dapat dibaca oleh pelapor dan publik.
-  - Fitur **Tindakan Massal (Bulk Actions):** Ubah status atau hapus banyak aspirasi sekaligus dengan satu kali klik.
-  - Fitur **Cetak / Export Laporan:** Siap cetak untuk kebutuhan arsip dan pelaporan pimpinan.
+  - Mengirimkan tanggapan resmi dari pihak kampus; tanggapan dapat dilihat publik jika aspirasinya bersifat publik, atau hanya pelapor dan admin jika privat.
+  - Fitur **Tindakan Massal (Bulk Actions):** Ubah status banyak aspirasi sekaligus dengan satu kali klik.
+  - Fitur **Cetak Laporan:** Membuka dialog cetak browser; pengguna dapat memilih simpan sebagai PDF jika browser mendukungnya.
 - **Pusat Manajemen Survei:**
   - Membuat survei berkala (skala 1–5 kepuasan belajar, pilihan ganda, dan kotak saran).
   - Mengaktifkan/menonaktifkan survei kapan saja.
-  - **Privasi Hasil Survei:** Skor rata-rata dan total pengisi survei diproteksi khusus dan hanya dapat diakses oleh administrator demi menjaga objektivitas.
+  - **Privasi Hasil Survei:** Skor rata-rata hanya ditampilkan kepada administrator. Jumlah partisipan ditampilkan pada halaman survei untuk semua pengunjung.
 
 ---
 
@@ -103,6 +103,7 @@ Desain antarmuka Kataloka mengusung estetika visual modern yang terinspirasi dar
    DB_USERNAME=root
    DB_PASSWORD=
    ```
+   Antarmuka menggunakan locale Indonesia (`APP_LOCALE=id`). Zona waktu tetap `UTC` secara bawaan; jangan mengubah `APP_TIMEZONE` pada database production yang sudah berisi data sebelum memastikan konvensi zona waktu timestamp yang tersimpan.
    Analisis aspirasi tetap berjalan dengan NLP lokal tanpa konfigurasi tambahan. Untuk mengaktifkan analisis melalui Google Gemini, isi API key pada `.env`:
    ```env
    GEMINI_API_KEY=isi_api_key_anda
@@ -114,7 +115,7 @@ Desain antarmuka Kataloka mengusung estetika visual modern yang terinspirasi dar
    ```
    Seeder hanya membuat akun dan konten demo pada lingkungan `local` atau `testing`. Untuk production, atur `APP_ENV=production`, `APP_DEBUG=false`, serta `ADMIN_NAME`, `ADMIN_EMAIL`, dan `ADMIN_PASSWORD` dengan kredensial unik sebelum menjalankan `php artisan db:seed --force`; data demo baru tidak akan dibuat. Jangan gunakan database pengembangan yang sudah berisi akun atau data demo sebagai database production.
 
-   Setelah deploy, uji halaman publik sebagai tamu—terutama `/feedbacks?tab=invalid`—dan pastikan hanya aspirasi publik yang tampil. Middleware aplikasi menambahkan header `nosniff`, perlindungan framing, kebijakan referrer/permissions, serta HSTS ketika Laravel mengenali request sebagai HTTPS. Jika TLS berakhir di proxy Hostdata, konfigurasi hanya proxy dan header forwarded yang didokumentasikan Hostdata; alternatifnya, atur HSTS di web server. Di Hostdata, nonaktifkan `expose_php` dan sembunyikan versi Apache jika pengaturan tersebut tersedia. Verifikasi header aktual dengan `curl -I https://domain-anda`.
+   Setelah deploy, uji halaman publik sebagai tamu—terutama `/feedbacks?tab=invalid`—dan pastikan hanya aspirasi publik yang tampil. Middleware aplikasi menambahkan CSP dengan nonce per-request dan mode CSP-safe Livewire, header `nosniff`, perlindungan framing, kebijakan referrer/permissions, serta HSTS ketika Laravel mengenali request sebagai HTTPS. Jika TLS berakhir di proxy Hostdata, konfigurasi hanya proxy dan header forwarded yang didokumentasikan Hostdata; alternatifnya, atur HSTS di web server. Di Hostdata, nonaktifkan `expose_php` dan sembunyikan versi Apache jika pengaturan tersebut tersedia. Verifikasi header aktual dengan `curl -I https://domain-anda`.
 
 5. **Hubungkan Symlink Storage (opsional untuk file pada disk publik):**
    ```bash
@@ -144,7 +145,7 @@ Setelah menjalankan `php artisan db:seed` di lingkungan lokal, akun berikut dapa
 | Peran (Role) | Email | Password | Keterangan |
 | :--- | :--- | :--- | :--- |
 | **Administrator (lokal saja)** | `admin@kataloka.test` | `AdminKataloka123!` | Akun demo untuk pengembangan lokal. Ganti kredensial sebelum aplikasi digunakan di lingkungan nyata. |
-| **Mahasiswa** | Dapat mendaftar langsung melalui menu **Daftar** di halaman awal menggunakan email aktif Anda. |
+| **Mahasiswa** | Dapat mendaftar langsung melalui menu **Daftar** di halaman awal menggunakan alamat email yang valid. |
 
 ---
 
